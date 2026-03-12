@@ -1,15 +1,20 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Sentinel by Gen2 - Wealth Infrastructure Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: users
+    description: User operations
+  - name: organisations
+    description: Organisation operations
+  - name: portfolios
+    description: Portfolio operations
 paths:
   /healthz:
     get:
@@ -33,4 +38,50 @@ components:
           type: string
       required:
         - status
-
+    UserRole:
+      type: string
+      enum:
+        - SUPER_ADMIN
+        - ADMIN
+        - ADVISER
+        - CLIENT
+        - READ_ONLY
+    AccountType:
+      type: string
+      enum:
+        - ISA
+        - GIA
+        - SIPP
+        - JISA
+        - LISA
+        - BOND
+        - PENSION
+        - OFFSHORE
+        - OTHER
+    RiskBand:
+      type: string
+      enum:
+        - VERY_LOW
+        - LOW
+        - MEDIUM_LOW
+        - MEDIUM
+        - MEDIUM_HIGH
+        - HIGH
+        - VERY_HIGH
+    AuditEventType:
+      type: string
+      enum:
+        - USER_CREATED
+        - USER_UPDATED
+        - USER_DELETED
+        - LOGIN
+        - LOGOUT
+        - PASSWORD_CHANGED
+        - PROFILE_UPDATED
+        - ACCOUNT_CREATED
+        - ACCOUNT_UPDATED
+        - PORTFOLIO_CREATED
+        - PORTFOLIO_UPDATED
+        - RISK_ASSESSMENT_COMPLETED
+        - DOCUMENT_UPLOADED
+        - ADMIN_ACTION

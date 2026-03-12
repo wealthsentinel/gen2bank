@@ -1,0 +1,10 @@
+packages:
+  "framer-motion": "For subtle institutional entry animations"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility function to efficiently merge Tailwind CSS classes"
+  "class-variance-authority": "To manage variant classes for UI primitives like Button"
+  "lucide-react": "For precise, clean SVG icons matching the institutional aesthetic"
+
+notes:
+  - Frontend is strictly styled for a dark mode, institutional aesthetic (Stripe/Bloomberg inspired).
+  - Uses standard Inter font for optimal readability in data-heavy contexts.

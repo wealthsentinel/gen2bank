@@ -1,8 +1,12 @@
-# Workspace
+# Workspace — Sentinel by Gen2
 
 ## Overview
 
 pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
+
+**Platform:** Sentinel by Gen2  
+**HoldCo:** Gen2 Holdings  
+**Purpose:** UK wealth infrastructure platform — institutional, modern, minimal.
 
 ## Stack
 
@@ -10,87 +14,114 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **Node.js version**: 24
 - **Package manager**: pnpm
 - **TypeScript version**: 5.9
+- **Frontend**: React 18 + Vite + Tailwind CSS
 - **API framework**: Express 5
 - **Database**: PostgreSQL + Drizzle ORM
 - **Validation**: Zod (`zod/v4`), `drizzle-zod`
 - **API codegen**: Orval (from OpenAPI spec)
-- **Build**: esbuild (CJS bundle)
+- **Build**: esbuild (CJS bundle for API server)
 
 ## Structure
 
 ```text
 artifacts-monorepo/
-├── artifacts/              # Deployable applications
-│   └── api-server/         # Express API server
+├── artifacts/
+│   ├── api-server/         # Express API server
+│   └── sentinel/           # Sentinel React frontend (Sprint 0 homepage)
 ├── lib/                    # Shared libraries
 │   ├── api-spec/           # OpenAPI spec + Orval codegen config
 │   ├── api-client-react/   # Generated React Query hooks
 │   ├── api-zod/            # Generated Zod schemas from OpenAPI
 │   └── db/                 # Drizzle ORM schema + DB connection
-├── scripts/                # Utility scripts (single workspace package)
-│   └── src/                # Individual .ts scripts, run via `pnpm --filter @workspace/scripts run <script>`
-├── pnpm-workspace.yaml     # pnpm workspace (artifacts/*, lib/*, lib/integrations/*, scripts)
-├── tsconfig.base.json      # Shared TS options (composite, bundler resolution, es2022)
+│       └── src/schema/
+│           ├── enums.ts            # UserRole, AccountType, RiskBand, AuditEventType
+│           ├── users.ts
+│           ├── profiles.ts
+│           ├── organisations.ts
+│           ├── accounts.ts
+│           ├── portfolios.ts
+│           ├── riskAssessments.ts
+│           └── auditLogs.ts
+├── scripts/                # Utility scripts
+├── pnpm-workspace.yaml     # Workspace config
+├── tsconfig.base.json      # Shared TS options
 ├── tsconfig.json           # Root TS project references
-└── package.json            # Root package with hoisted devDeps
+└── package.json            # Root package
 ```
 
 ## TypeScript & Composite Projects
 
-Every package extends `tsconfig.base.json` which sets `composite: true`. The root `tsconfig.json` lists all packages as project references. This means:
+Every package extends `tsconfig.base.json` which sets `composite: true`. The root `tsconfig.json` lists all packages as project references.
 
-- **Always typecheck from the root** — run `pnpm run typecheck` (which runs `tsc --build --emitDeclarationOnly`). This builds the full dependency graph so that cross-package imports resolve correctly. Running `tsc` inside a single package will fail if its dependencies haven't been built yet.
-- **`emitDeclarationOnly`** — we only emit `.d.ts` files during typecheck; actual JS bundling is handled by esbuild/tsx/vite...etc, not `tsc`.
-- **Project references** — when package A depends on package B, A's `tsconfig.json` must list B in its `references` array. `tsc --build` uses this to determine build order and skip up-to-date packages.
+- **Always typecheck from the root** — run `pnpm run typecheck`
+- **`emitDeclarationOnly`** — only `.d.ts` files are emitted; JS bundling is handled by esbuild/tsx/vite
+- **Project references** — when package A depends on package B, A's `tsconfig.json` must list B in `references`
 
 ## Root Scripts
 
-- `pnpm run build` — runs `typecheck` first, then recursively runs `build` in all packages that define it
+- `pnpm run build` — runs `typecheck` first, then recursively runs `build` in all packages
 - `pnpm run typecheck` — runs `tsc --build --emitDeclarationOnly` using project references
 
 ## Packages
 
+### `artifacts/sentinel` (`@workspace/sentinel`)
+
+React + Vite frontend. Sprint 0 homepage placeholder with institutional design.
+
+- Entry: `src/main.tsx`
+- App: `src/App.tsx` — router setup
+- Pages: `src/pages/home.tsx` — homepage with hero, trust cards, CTAs, footer
+- Primitives: `src/components/ui/primitives/` — Container, Section, Button, Card, PageHeader
+- Utilities: `src/lib/env.ts`, `src/lib/auth.ts`, `src/lib/validation.ts`
+- Design: institutional dark-mode, deep navy/slate palette, Inter font
+
 ### `artifacts/api-server` (`@workspace/api-server`)
 
-Express 5 API server. Routes live in `src/routes/` and use `@workspace/api-zod` for request and response validation and `@workspace/db` for persistence.
+Express 5 API server.
 
 - Entry: `src/index.ts` — reads `PORT`, starts Express
-- App setup: `src/app.ts` — mounts CORS, JSON/urlencoded parsing, routes at `/api`
-- Routes: `src/routes/index.ts` mounts sub-routers; `src/routes/health.ts` exposes `GET /health` (full path: `/api/health`)
-- Depends on: `@workspace/db`, `@workspace/api-zod`
-- `pnpm --filter @workspace/api-server run dev` — run the dev server
-- `pnpm --filter @workspace/api-server run build` — production esbuild bundle (`dist/index.cjs`)
-- Build bundles an allowlist of deps (express, cors, pg, drizzle-orm, zod, etc.) and externalizes the rest
+- App setup: `src/app.ts` — mounts CORS, JSON parsing, routes at `/api`
+- Routes: `src/routes/health.ts` — `GET /api/healthz`
 
 ### `lib/db` (`@workspace/db`)
 
-Database layer using Drizzle ORM with PostgreSQL. Exports a Drizzle client instance and schema models.
+Database layer using Drizzle ORM with PostgreSQL.
 
 - `src/index.ts` — creates a `Pool` + Drizzle instance, exports schema
 - `src/schema/index.ts` — barrel re-export of all models
-- `src/schema/<modelname>.ts` — table definitions with `drizzle-zod` insert schemas (no models definitions exist right now)
-- `drizzle.config.ts` — Drizzle Kit config (requires `DATABASE_URL`, automatically provided by Replit)
-- Exports: `.` (pool, db, schema), `./schema` (schema only)
+- Schema models: users, profiles, organisations, accounts, portfolios, risk_assessments, audit_logs
+- Enums: user_role, account_type, risk_band, audit_event_type
+- `drizzle.config.ts` — Drizzle Kit config (requires `DATABASE_URL`)
 
-Production migrations are handled by Replit when publishing. In development, we just use `pnpm --filter @workspace/db run push`, and we fallback to `pnpm --filter @workspace/db run push-force`.
+Push schema: `pnpm --filter @workspace/db run push`
 
 ### `lib/api-spec` (`@workspace/api-spec`)
 
-Owns the OpenAPI 3.1 spec (`openapi.yaml`) and the Orval config (`orval.config.ts`). Running codegen produces output into two sibling packages:
-
-1. `lib/api-client-react/src/generated/` — React Query hooks + fetch client
-2. `lib/api-zod/src/generated/` — Zod schemas
+OpenAPI 3.1 spec and Orval codegen config.
 
 Run codegen: `pnpm --filter @workspace/api-spec run codegen`
 
-### `lib/api-zod` (`@workspace/api-zod`)
+### `lib/api-zod` / `lib/api-client-react`
 
-Generated Zod schemas from the OpenAPI spec (e.g. `HealthCheckResponse`). Used by `api-server` for response validation.
-
-### `lib/api-client-react` (`@workspace/api-client-react`)
-
-Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHealthCheck`, `healthCheck`).
+Generated from the OpenAPI spec — do not edit manually.
 
 ### `scripts` (`@workspace/scripts`)
 
-Utility scripts package. Each script is a `.ts` file in `src/` with a corresponding npm script in `package.json`. Run scripts via `pnpm --filter @workspace/scripts run <script>`. Scripts can import any workspace package (e.g., `@workspace/db`) by adding it as a dependency in `scripts/package.json`.
+Utility scripts. Each `.ts` file in `src/` with a matching npm script.
+
+## Database Schema Summary
+
+| Table | Key columns |
+|---|---|
+| users | id, email, role (UserRole), is_active, last_login_at |
+| profiles | id, user_id, first/last name, DOB, NIN, address |
+| organisations | id, name, slug, fca_reference, registration_number |
+| accounts | id, user_id, org_id, account_type (AccountType), account_number, current_value |
+| portfolios | id, user_id, account_id, target_risk_band (RiskBand), allocation_json |
+| risk_assessments | id, user_id, version, assigned_risk_band, adviser_override |
+| audit_logs | id, actor_user_id, event_type (AuditEventType), resource, metadata, ip_address |
+
+## Sprint Status
+
+- **Sprint 0** ✅ — Foundation: scaffold, schema, homepage placeholder
+- **Sprint 1** 🔜 — Authentication, onboarding, client dashboard

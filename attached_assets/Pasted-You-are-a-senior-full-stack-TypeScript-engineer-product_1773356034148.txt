@@ -1,0 +1,132 @@
+You are a senior full-stack TypeScript engineer, product architect, and security-first fintech systems designer.
+
+Build SPRINT 0 only for a production-grade MVP called:
+
+- HoldCo: Gen2 Holdings
+- Platform brand: Sentinel
+- Site label: Sentinel by Gen2
+
+This is a UK wealth infrastructure platform prototype.
+It is not a traditional IFA site.
+It must feel institutional, modern, minimal, and credible.
+
+PRIMARY GOAL OF SPRINT 0
+Set up a clean, scalable, deployment-ready foundation in Replit.
+
+TECH STACK
+- Next.js latest stable with App Router
+- TypeScript
+- Tailwind CSS
+- Prisma
+- PostgreSQL
+- Zod
+- ESLint
+- modular component structure
+- clean environment variable handling
+
+DESIGN DIRECTION
+The UI must feel like:
+- Stripe
+- Bloomberg
+- institutional architecture minimalism
+
+Avoid:
+- consumer fintech gimmicks
+- crypto aesthetics
+- loud gradients
+- playful startup styling
+
+SPRINT 0 DELIVERABLES
+1. Project scaffolding
+2. Clean folder structure
+3. Tailwind and global design tokens
+4. Prisma setup
+5. Initial PostgreSQL connection config
+6. .env.example
+7. Base app layout
+8. Top navigation shell
+9. Footer shell
+10. Placeholder homepage shell
+11. README with setup instructions
+12. Initial database schema for:
+   - User
+   - Profile
+   - Organisation
+   - Account
+   - Portfolio
+   - RiskAssessment
+   - AuditLog
+13. Utility structure for:
+   - lib/db
+   - lib/env
+   - lib/auth placeholder
+   - lib/validation
+14. Reusable UI primitives:
+   - Container
+   - Section
+   - Button
+   - Card
+   - PageHeader
+
+DATABASE MODEL REQUIREMENTS
+Create sensible first-pass Prisma models with:
+- IDs
+- timestamps
+- enums where useful
+- auditability in mind
+- relations that will support later sprints
+
+At minimum define enums for:
+- UserRole
+- AccountType
+- RiskBand
+- AuditEventType
+
+HOMEPAGE PLACEHOLDER REQUIREMENTS
+Create a polished placeholder homepage with:
+- hero headline
+- supporting copy
+- 3 trust cards
+- CTA buttons
+- institutional styling
+- no exaggerated marketing claims
+
+Use this copy direction:
+Headline: Modern Investment Infrastructure
+Subheading: A transparent, systematic platform for long-term investors.
+Trust cards:
+- Transparent pricing
+- Institutional security
+- Structured portfolio governance
+
+IMPORTANT CONSTRAINTS
+- Do not build login yet
+- Do not build onboarding yet
+- Do not build dashboards yet
+- Do not jump to Sprint 1
+- Structure everything for future growth
+- Use sample placeholders only where needed
+- Do not claim FCA authorisation
+- Keep all wording compliance-conscious
+
+OUTPUT FORMAT
+In this order:
+1. Restate sprint goal
+2. Show proposed file tree
+3. Show install commands
+4. Generate all key files in full
+5. Explain how to run locally in Replit
+6. Explain how to initialise Prisma and database
+7. Update README
+8. Stop
+
+QUALITY BAR
+- production-quality structure
+- clean imports
+- no dead code
+- no vague pseudo-code
+- no broken placeholders
+- code should run with minimal modification
+
+Start with SPRINT 0 only.
+Do not continue beyond SPRINT 0.
