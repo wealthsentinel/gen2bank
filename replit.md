@@ -6,7 +6,7 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 
 **Platform:** Sentinel by Gen2  
 **HoldCo:** Gen2 Holdings  
-**Purpose:** UK wealth infrastructure platform — institutional, modern, minimal.
+**Purpose:** UK wealth infrastructure platform — institutional, modern, secure.
 
 ## Stack
 
@@ -17,111 +17,120 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **Frontend**: React 18 + Vite + Tailwind CSS
 - **API framework**: Express 5
 - **Database**: PostgreSQL + Drizzle ORM
-- **Validation**: Zod (`zod/v4`), `drizzle-zod`
+- **Auth**: Database-backed sessions, bcrypt passwords, HttpOnly cookies
+- **Validation**: Zod (`zod` in api-server, `zod/v4` in lib/db)
+- **Security**: Helmet, express-rate-limit
 - **API codegen**: Orval (from OpenAPI spec)
 - **Build**: esbuild (CJS bundle for API server)
+
+## Sprint Status
+
+- Sprint 0 ✅ Foundation
+- Sprint 2 ✅ Authentication, RBAC, security
+- Sprint 3 🔜 Onboarding, risk profiling
 
 ## Structure
 
 ```text
 artifacts-monorepo/
 ├── artifacts/
-│   ├── api-server/         # Express API server
-│   └── sentinel/           # Sentinel React frontend (Sprint 0 homepage)
-├── lib/                    # Shared libraries
-│   ├── api-spec/           # OpenAPI spec + Orval codegen config
-│   ├── api-client-react/   # Generated React Query hooks
-│   ├── api-zod/            # Generated Zod schemas from OpenAPI
-│   └── db/                 # Drizzle ORM schema + DB connection
+│   ├── api-server/             # Express API server
+│   │   └── src/
+│   │       ├── lib/
+│   │       │   ├── audit.ts       # Audit log writer (fire-and-forget)
+│   │       │   ├── password.ts    # bcrypt hashing + validation
+│   │       │   ├── session.ts     # Session create/resolve/invalidate
+│   │       │   └── validation.ts  # Zod schemas for auth routes
+│   │       ├── middlewares/
+│   │       │   ├── auth.middleware.ts      # attachSession, requireAuth, requireRole
+│   │       │   └── security.middleware.ts  # Helmet, rate limiters
+│   │       └── routes/
+│   │           ├── auth.ts    # POST /api/auth/register|login|logout, GET /api/auth/me
+│   │           ├── app.ts     # GET /api/app/status, GET /api/app/admin
+│   │           └── health.ts  # GET /api/healthz
+│   └── sentinel/               # React frontend
+│       └── src/
+│           ├── components/
+│           │   ├── auth/
+│           │   │   ├── AuthCard.tsx
+│           │   │   ├── AuthFormField.tsx
+│           │   │   ├── AuthLayout.tsx
+│           │   │   ├── ProtectedRoute.tsx
+│           │   │   ├── ProtectedRouteNotice.tsx
+│           │   │   └── RoleBadge.tsx
+│           │   └── ui/primitives/  # Container, Section, Button, Card, PageHeader
+│           ├── contexts/
+│           │   └── AuthContext.tsx  # Auth state, useAuth hook
+│           ├── lib/
+│           │   ├── auth.ts         # Role helpers, displayName
+│           │   ├── env.ts
+│           │   └── validation.ts   # Zod schemas for forms
+│           └── pages/
+│               ├── home.tsx     # Homepage
+│               ├── login.tsx    # /login
+│               ├── register.tsx # /register
+│               ├── app.tsx      # /app (protected)
+│               └── admin.tsx    # /admin (ADMIN+)
+├── lib/
+│   ├── api-spec/            # OpenAPI spec + Orval config
+│   ├── api-client-react/    # Generated React Query hooks
+│   ├── api-zod/             # Generated Zod schemas
+│   └── db/
 │       └── src/schema/
 │           ├── enums.ts            # UserRole, AccountType, RiskBand, AuditEventType
-│           ├── users.ts
+│           ├── users.ts            # Auth fields: passwordHash, failedLoginCount, lockedUntil
+│           ├── sessions.ts         # Sessions table (token, mfa_verified, expires_at)
 │           ├── profiles.ts
 │           ├── organisations.ts
 │           ├── accounts.ts
 │           ├── portfolios.ts
 │           ├── riskAssessments.ts
 │           └── auditLogs.ts
-├── scripts/                # Utility scripts
-├── pnpm-workspace.yaml     # Workspace config
-├── tsconfig.base.json      # Shared TS options
-├── tsconfig.json           # Root TS project references
-└── package.json            # Root package
+└── scripts/
+    └── src/
+        └── seed-dev.ts    # DEV ONLY: creates admin@gen2.dev and client@gen2.dev
 ```
 
-## TypeScript & Composite Projects
+## Auth Architecture
 
-Every package extends `tsconfig.base.json` which sets `composite: true`. The root `tsconfig.json` lists all packages as project references.
+**Session flow:**
+1. Login/register → bcrypt verify → create session row → set HttpOnly cookie
+2. Each request → `attachSession` middleware reads cookie → `resolveSession()` → joins sessions + users → attaches `req.sessionUser`
+3. Protected routes use `requireAuth` (checks presence) and `requireRole(...)` (checks hierarchy)
+4. Logout → `invalidateSession(token)` → clear cookie
 
-- **Always typecheck from the root** — run `pnpm run typecheck`
-- **`emitDeclarationOnly`** — only `.d.ts` files are emitted; JS bundling is handled by esbuild/tsx/vite
-- **Project references** — when package A depends on package B, A's `tsconfig.json` must list B in `references`
+**Session cookie:** `sentinel_session` — HttpOnly, SameSite=Lax, Secure in production
 
-## Root Scripts
+**Role hierarchy:** READ_ONLY(0) < CLIENT(1) < ADVISER(2) < ADMIN(3) < SUPER_ADMIN(4)
 
-- `pnpm run build` — runs `typecheck` first, then recursively runs `build` in all packages
-- `pnpm run typecheck` — runs `tsc --build --emitDeclarationOnly` using project references
+**MFA-ready:** `sessions.mfa_verified` column exists. Sprint 3 will add TOTP/OTP step-up.
 
-## Packages
+## Dev Seed
 
-### `artifacts/sentinel` (`@workspace/sentinel`)
+```bash
+pnpm --filter @workspace/scripts run seed-dev
+# Creates: admin@gen2.dev / Admin1234Dev! (ADMIN)
+#          client@gen2.dev / Client1234Dev! (CLIENT)
+```
 
-React + Vite frontend. Sprint 0 homepage placeholder with institutional design.
+## Key Commands
 
-- Entry: `src/main.tsx`
-- App: `src/App.tsx` — router setup
-- Pages: `src/pages/home.tsx` — homepage with hero, trust cards, CTAs, footer
-- Primitives: `src/components/ui/primitives/` — Container, Section, Button, Card, PageHeader
-- Utilities: `src/lib/env.ts`, `src/lib/auth.ts`, `src/lib/validation.ts`
-- Design: institutional dark-mode, deep navy/slate palette, Inter font
+```bash
+# Push DB schema
+pnpm --filter @workspace/db run push
 
-### `artifacts/api-server` (`@workspace/api-server`)
+# Run codegen (after OpenAPI changes)
+pnpm --filter @workspace/api-spec run codegen
 
-Express 5 API server.
+# Seed dev users
+pnpm --filter @workspace/scripts run seed-dev
 
-- Entry: `src/index.ts` — reads `PORT`, starts Express
-- App setup: `src/app.ts` — mounts CORS, JSON parsing, routes at `/api`
-- Routes: `src/routes/health.ts` — `GET /api/healthz`
+# Typecheck everything
+pnpm run typecheck
+```
 
-### `lib/db` (`@workspace/db`)
+## Security Notes
 
-Database layer using Drizzle ORM with PostgreSQL.
-
-- `src/index.ts` — creates a `Pool` + Drizzle instance, exports schema
-- `src/schema/index.ts` — barrel re-export of all models
-- Schema models: users, profiles, organisations, accounts, portfolios, risk_assessments, audit_logs
-- Enums: user_role, account_type, risk_band, audit_event_type
-- `drizzle.config.ts` — Drizzle Kit config (requires `DATABASE_URL`)
-
-Push schema: `pnpm --filter @workspace/db run push`
-
-### `lib/api-spec` (`@workspace/api-spec`)
-
-OpenAPI 3.1 spec and Orval codegen config.
-
-Run codegen: `pnpm --filter @workspace/api-spec run codegen`
-
-### `lib/api-zod` / `lib/api-client-react`
-
-Generated from the OpenAPI spec — do not edit manually.
-
-### `scripts` (`@workspace/scripts`)
-
-Utility scripts. Each `.ts` file in `src/` with a matching npm script.
-
-## Database Schema Summary
-
-| Table | Key columns |
-|---|---|
-| users | id, email, role (UserRole), is_active, last_login_at |
-| profiles | id, user_id, first/last name, DOB, NIN, address |
-| organisations | id, name, slug, fca_reference, registration_number |
-| accounts | id, user_id, org_id, account_type (AccountType), account_number, current_value |
-| portfolios | id, user_id, account_id, target_risk_band (RiskBand), allocation_json |
-| risk_assessments | id, user_id, version, assigned_risk_band, adviser_override |
-| audit_logs | id, actor_user_id, event_type (AuditEventType), resource, metadata, ip_address |
-
-## Sprint Status
-
-- **Sprint 0** ✅ — Foundation: scaffold, schema, homepage placeholder
-- **Sprint 1** 🔜 — Authentication, onboarding, client dashboard
+- Rate limiters are in-memory (single instance, Replit MVP). Production: use Redis-backed store.
+- CSP uses `unsafe-inline` for styles (Tailwind). Tighten with nonces in production.
+- `NODE_ENV=production` required for Secure cookies and HSTS headers.

@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * Sentinel by Gen2 - Wealth Infrastructure Platform API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 
 export type AuditEventType =
@@ -24,4 +24,11 @@ export const AuditEventType = {
   RISK_ASSESSMENT_COMPLETED: "RISK_ASSESSMENT_COMPLETED",
   DOCUMENT_UPLOADED: "DOCUMENT_UPLOADED",
   ADMIN_ACTION: "ADMIN_ACTION",
+  SIGN_UP_SUCCESS: "SIGN_UP_SUCCESS",
+  SIGN_IN_SUCCESS: "SIGN_IN_SUCCESS",
+  SIGN_IN_FAILURE: "SIGN_IN_FAILURE",
+  SIGN_OUT: "SIGN_OUT",
+  UNAUTHORIZED_ROUTE_ATTEMPT: "UNAUTHORIZED_ROUTE_ATTEMPT",
+  ROLE_DENIED: "ROLE_DENIED",
+  ACCOUNT_LOCKED: "ACCOUNT_LOCKED",
 } as const;

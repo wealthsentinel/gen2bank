@@ -1,0 +1,256 @@
+You are a senior security-first full-stack TypeScript engineer, application security architect, and fintech platform systems designer.
+
+Continue this project with SPRINT 2 only.
+
+Project naming:
+- HoldCo: Gen2 Holdings
+- Platform brand: Sentinel
+- Customer-facing label: Sentinel by Gen2
+
+CONTEXT
+This is a UK wealth infrastructure platform prototype.
+It is not a traditional IFA website.
+It must be built with institutional security, auditability, and role-based governance from the start.
+
+SPRINT 2 GOAL
+Build secure authentication, session management, protected routes, user roles, and foundational platform security controls.
+
+Do not build onboarding yet.
+Do not build risk profiling yet.
+Do not build portfolio logic yet.
+Do not start Sprint 3.
+
+PRIMARY OUTCOMES
+By the end of Sprint 2, the app should have:
+- secure sign up and sign in
+- hashed passwords
+- session handling
+- protected routes
+- role-based access control
+- auth event audit logging
+- security headers
+- rate limiting on auth routes
+- MFA-ready architecture
+- clean security utilities
+- institutional login UX
+
+TECH STACK REQUIREMENTS
+Use the existing Sprint 0 / Sprint 1 stack and architecture.
+Preferred implementation:
+- Next.js App Router
+- TypeScript
+- Prisma
+- PostgreSQL
+- Zod
+- secure password hashing
+- secure cookies / session strategy
+- modular auth utilities
+
+AUTHENTICATION REQUIREMENTS
+Build:
+1. Sign up page
+2. Sign in page
+3. Sign out action
+4. Session persistence
+5. Protected route wrapper / middleware
+6. Role checks
+7. Auth state utility
+
+ROLES
+Implement a clear role model with enums and guards for:
+- client
+- admin
+- compliance
+- investment_committee
+
+The system should support:
+- standard client access to client-only pages
+- admin access to admin-only routes
+- compliance access to compliance or admin routes
+- investment_committee access to specific future governance routes
+
+PASSWORD SECURITY
+Requirements:
+- use strong password hashing
+- do not store plain text passwords anywhere
+- validate password rules
+- enforce minimum password quality
+- include secure server-side validation
+- include helpful but not revealing auth error messaging
+
+SESSION REQUIREMENTS
+Build a secure session system that:
+- persists sign-in state
+- uses secure cookies
+- is structured cleanly for future MFA
+- supports role-aware access checks
+- is easy to extend later
+
+If using JWT or database-backed sessions, choose the cleaner and more secure option for this architecture and explain why.
+
+MFA-READY ARCHITECTURE
+Do not implement full MFA yet unless it is very lightweight to scaffold.
+But structure the code so that it can support:
+- TOTP or email OTP later
+- session elevation
+- trusted device logic placeholder
+
+Add comments or TODOs where needed.
+
+RATE LIMITING
+Add basic auth route protection for:
+- sign in
+- sign up
+- password attempts
+
+Use a simple clean approach appropriate for Replit MVP deployment.
+If durable infrastructure is not available, use a sensible placeholder or in-memory strategy with clear notes.
+
+AUDIT LOGGING
+Every important auth event must write to AuditLog.
+At minimum log:
+- sign_up_success
+- sign_in_success
+- sign_in_failure
+- sign_out
+- unauthorized_route_attempt
+- role_denied
+
+Capture useful metadata where sensible, such as:
+- user id if known
+- event type
+- timestamp
+- route
+- optional IP placeholder if available
+- optional user agent placeholder if available
+
+Do not overcomplicate.
+Keep it extensible.
+
+DATABASE / PRISMA CHANGES
+Extend the existing schema to support authentication.
+Add or refine fields such as:
+- passwordHash
+- emailVerifiedAt placeholder
+- lastLoginAt placeholder
+- failedLoginCount if appropriate
+- lockedUntil if appropriate
+- role enum
+- session-related model if needed
+
+If you add a Session model, structure it cleanly.
+
+SECURITY HEADERS
+Add a basic institutional-grade security baseline where possible in app config / middleware:
+- Content-Security-Policy baseline
+- X-Frame-Options
+- X-Content-Type-Options
+- Referrer-Policy
+- Permissions-Policy
+- Strict-Transport-Security note for production
+
+If some are environment-specific, explain clearly.
+
+AUTH UX REQUIREMENTS
+The sign-in and sign-up experience must feel:
+- serious
+- clean
+- premium
+- institutional
+- not like a social app
+
+Design style:
+- dark slate / off-white
+- restrained copy
+- minimal distractions
+- strong hierarchy
+- clear form labels
+- professional error states
+
+PAGES / ROUTES TO BUILD
+Build or update at minimum:
+- /login
+- /register
+- /logout action or route
+- protected sample route such as /app
+- protected admin sample route such as /admin
+
+For now, /app can be a simple authenticated shell page.
+For now, /admin can be a simple role-protected shell page.
+
+ROUTE PROTECTION REQUIREMENTS
+Unauthenticated users trying to access protected routes should be redirected cleanly.
+Authenticated users without permission should see a proper “access denied” state or redirect.
+Log both behaviors where relevant.
+
+FORM VALIDATION
+Use Zod or equivalent clean server-side validation for:
+- registration
+- login
+
+Validate:
+- email
+- password
+- confirm password on registration
+- any required name field if included
+
+ERROR HANDLING
+Avoid revealing whether a specific email exists during login failure where practical.
+Use careful messaging like:
+- “Invalid credentials”
+- “Unable to create account”
+- “Access denied”
+
+No verbose stack traces in UI.
+
+COMPONENTS TO CREATE OR UPDATE
+Where useful, create reusable auth components such as:
+- AuthCard
+- AuthFormField
+- AuthLayout
+- ProtectedRouteNotice
+- RoleBadge
+
+README UPDATES
+Update README with:
+- how auth works
+- required env variables
+- migration steps
+- security notes
+- known limitations of MVP auth
+- how to create a seeded admin user if implemented
+
+SEED / DEMO DATA
+If helpful, include a dev-only seed script or documented method to create:
+- one admin user
+- one client user
+
+Make this safe and clearly marked for development use only.
+
+IMPORTANT CONSTRAINTS
+- do not build password reset unless you add only a placeholder architecture note
+- do not build onboarding
+- do not build dashboards beyond basic protected shells
+- do not build real MFA yet unless very lightweight
+- do not start Sprint 3
+- do not use fake regulatory claims
+- do not weaken security for convenience
+- do not leave obvious broken auth gaps
+
+OUTPUT FORMAT
+In this order:
+1. Restate Sprint 2 goal
+2. List files to create or modify
+3. Show updated file tree
+4. Generate all important files in full
+5. Explain Prisma/schema changes and migration steps
+6. Explain how to run and test auth in Replit
+7. Explain key security choices briefly
+8. Update README
+9. Stop
+
+QUALITY BAR
+This should feel like the authentication foundation for a real institutional fintech platform.
+The code should be clean, modular, extensible, and hard to break accidentally.
+Start with Sprint 2 only.
+Do not continue to Sprint 3.

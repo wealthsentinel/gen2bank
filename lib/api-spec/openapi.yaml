@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Api
-  version: 0.1.0
+  version: 0.2.0
   description: Sentinel by Gen2 - Wealth Infrastructure Platform API
 servers:
   - url: /api
@@ -9,12 +9,8 @@ servers:
 tags:
   - name: health
     description: Health operations
-  - name: users
-    description: User operations
-  - name: organisations
-    description: Organisation operations
-  - name: portfolios
-    description: Portfolio operations
+  - name: auth
+    description: Authentication operations
 paths:
   /healthz:
     get:
@@ -29,6 +25,101 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "201":
+          description: Account created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Sign in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: Too many attempts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Sign out
+      responses:
+        "200":
+          description: Signed out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current session user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -38,6 +129,88 @@ components:
           type: string
       required:
         - status
+
+    RegisterRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 10
+        firstName:
+          type: string
+        lastName:
+          type: string
+      required:
+        - email
+        - password
+        - firstName
+        - lastName
+
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+      required:
+        - email
+        - password
+
+    AuthUser:
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+      required:
+        - id
+        - email
+        - role
+        - firstName
+        - lastName
+
+    AuthResponse:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/AuthUser"
+        message:
+          type: string
+      required:
+        - user
+        - message
+
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+        - message
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        details:
+          type: object
+          additionalProperties: true
+      required:
+        - error
+
     UserRole:
       type: string
       enum:
@@ -46,6 +219,7 @@ components:
         - ADVISER
         - CLIENT
         - READ_ONLY
+
     AccountType:
       type: string
       enum:
@@ -58,6 +232,7 @@ components:
         - PENSION
         - OFFSHORE
         - OTHER
+
     RiskBand:
       type: string
       enum:
@@ -68,6 +243,7 @@ components:
         - MEDIUM_HIGH
         - HIGH
         - VERY_HIGH
+
     AuditEventType:
       type: string
       enum:
@@ -85,3 +261,10 @@ components:
         - RISK_ASSESSMENT_COMPLETED
         - DOCUMENT_UPLOADED
         - ADMIN_ACTION
+        - SIGN_UP_SUCCESS
+        - SIGN_IN_SUCCESS
+        - SIGN_IN_FAILURE
+        - SIGN_OUT
+        - UNAUTHORIZED_ROUTE_ATTEMPT
+        - ROLE_DENIED
+        - ACCOUNT_LOCKED

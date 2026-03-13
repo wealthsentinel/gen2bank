@@ -3,10 +3,47 @@
  * Do not edit manually.
  * Api
  * Sentinel by Gen2 - Wealth Infrastructure Platform API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 export interface HealthStatus {
   status: string;
+}
+
+export interface RegisterRequest {
+  email: string;
+  /** @minLength 10 */
+  password: string;
+  firstName: string;
+  lastName: string;
+}
+
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface AuthUser {
+  id: string;
+  email: string;
+  role: string;
+  firstName: string;
+  lastName: string;
+}
+
+export interface AuthResponse {
+  user: AuthUser;
+  message: string;
+}
+
+export interface MessageResponse {
+  message: string;
+}
+
+export type ErrorResponseDetails = { [key: string]: unknown };
+
+export interface ErrorResponse {
+  error: string;
+  details?: ErrorResponseDetails;
 }
 
 export type UserRole = (typeof UserRole)[keyof typeof UserRole];
@@ -63,4 +100,11 @@ export const AuditEventType = {
   RISK_ASSESSMENT_COMPLETED: "RISK_ASSESSMENT_COMPLETED",
   DOCUMENT_UPLOADED: "DOCUMENT_UPLOADED",
   ADMIN_ACTION: "ADMIN_ACTION",
+  SIGN_UP_SUCCESS: "SIGN_UP_SUCCESS",
+  SIGN_IN_SUCCESS: "SIGN_IN_SUCCESS",
+  SIGN_IN_FAILURE: "SIGN_IN_FAILURE",
+  SIGN_OUT: "SIGN_OUT",
+  UNAUTHORIZED_ROUTE_ATTEMPT: "UNAUTHORIZED_ROUTE_ATTEMPT",
+  ROLE_DENIED: "ROLE_DENIED",
+  ACCOUNT_LOCKED: "ACCOUNT_LOCKED",
 } as const;

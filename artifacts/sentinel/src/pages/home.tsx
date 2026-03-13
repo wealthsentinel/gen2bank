@@ -34,10 +34,22 @@ export default function Home() {
               <Link href="/" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
                 Contact
               </Link>
+              <div className="h-4 w-px bg-border/50" />
+              <Link href="/login" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+                Sign in
+              </Link>
+              <Link
+                href="/register"
+                className="inline-flex items-center rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+              >
+                Request access
+              </Link>
             </nav>
             {/* Mobile menu placeholder if needed */}
             <div className="md:hidden">
-              <Button variant="ghost" size="sm">Menu</Button>
+              <Link href="/login">
+                <Button variant="ghost" size="sm">Sign in</Button>
+              </Link>
             </div>
           </div>
         </Container>

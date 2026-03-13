@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * Sentinel by Gen2 - Wealth Infrastructure Platform API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import * as zod from "zod";
 
@@ -13,4 +13,53 @@ import * as zod from "zod";
  */
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
+});
+
+/**
+ * @summary Register a new user
+ */
+export const registerBodyPasswordMin = 10;
+
+export const RegisterBody = zod.object({
+  email: zod.string().email(),
+  password: zod.string().min(registerBodyPasswordMin),
+  firstName: zod.string(),
+  lastName: zod.string(),
+});
+
+/**
+ * @summary Sign in
+ */
+export const LoginBody = zod.object({
+  email: zod.string().email(),
+  password: zod.string(),
+});
+
+export const LoginResponse = zod.object({
+  user: zod.object({
+    id: zod.string(),
+    email: zod.string(),
+    role: zod.string(),
+    firstName: zod.string(),
+    lastName: zod.string(),
+  }),
+  message: zod.string(),
+});
+
+/**
+ * @summary Sign out
+ */
+export const LogoutResponse = zod.object({
+  message: zod.string(),
+});
+
+/**
+ * @summary Get current session user
+ */
+export const GetMeResponse = zod.object({
+  id: zod.string(),
+  email: zod.string(),
+  role: zod.string(),
+  firstName: zod.string(),
+  lastName: zod.string(),
 });

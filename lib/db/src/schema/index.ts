@@ -6,3 +6,4 @@ export * from "./accounts";
 export * from "./portfolios";
 export * from "./riskAssessments";
 export * from "./auditLogs";
+export * from "./sessions";
