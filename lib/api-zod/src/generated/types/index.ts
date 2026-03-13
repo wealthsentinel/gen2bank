@@ -3,18 +3,30 @@
  * Do not edit manually.
  * Api
  * Sentinel by Gen2 - Wealth Infrastructure Platform API
- * OpenAPI spec version: 0.2.0
+ * OpenAPI spec version: 0.3.0
  */
 
-export * from "./accountType";
-export * from "./auditEventType";
+export * from "./adminListOnboarding200";
 export * from "./authResponse";
 export * from "./authUser";
+export * from "./declarationsInput";
 export * from "./errorResponse";
 export * from "./errorResponseDetails";
+export * from "./financialSituationInput";
 export * from "./healthStatus";
+export * from "./investmentExperienceInput";
+export * from "./investmentObjectivesInput";
 export * from "./loginRequest";
 export * from "./messageResponse";
+export * from "./onboardingProfile";
+export * from "./onboardingProfileDeclarationConsent";
+export * from "./onboardingProfileFinancialSituation";
+export * from "./onboardingProfileInvestmentExperience";
+export * from "./onboardingProfileInvestmentObjectives";
+export * from "./onboardingProfileSourceOfWealth";
+export * from "./onboardingStatus";
+export * from "./onboardingStepResponse";
+export * from "./personalInfoInput";
 export * from "./registerRequest";
-export * from "./riskBand";
-export * from "./userRole";
+export * from "./sourceOfWealthInput";
+export * from "./taxInfoInput";

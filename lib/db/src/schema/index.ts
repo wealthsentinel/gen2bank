@@ -7,3 +7,5 @@ export * from "./portfolios";
 export * from "./riskAssessments";
 export * from "./auditLogs";
 export * from "./sessions";
+export * from "./onboarding";
+export * from "./relations";

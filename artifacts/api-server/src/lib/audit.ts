@@ -12,7 +12,9 @@ export type AuditEvent =
   | "ACCOUNT_LOCKED"
   | "USER_CREATED"
   | "USER_UPDATED"
-  | "ADMIN_ACTION";
+  | "ADMIN_ACTION"
+  | "ONBOARDING_STEP_COMPLETED"
+  | "ONBOARDING_SUBMITTED";
 
 interface AuditContext {
   actorUserId?: string;

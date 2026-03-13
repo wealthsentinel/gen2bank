@@ -8,6 +8,8 @@ import LoginPage from "@/pages/login";
 import RegisterPage from "@/pages/register";
 import AppPage from "@/pages/app";
 import AdminPage from "@/pages/admin";
+import OnboardingPage from "@/pages/app/onboarding";
+import AdminOnboardingPage from "@/pages/admin/onboarding";
 import { AuthProvider } from "@/contexts/AuthContext";
 
 const queryClient = new QueryClient();
@@ -19,7 +21,9 @@ function Router() {
       <Route path="/login" component={LoginPage} />
       <Route path="/register" component={RegisterPage} />
       <Route path="/app" component={AppPage} />
+      <Route path="/app/onboarding" component={OnboardingPage} />
       <Route path="/admin" component={AdminPage} />
+      <Route path="/admin/onboarding" component={AdminOnboardingPage} />
       <Route component={NotFound} />
     </Switch>
   );

@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * Sentinel by Gen2 - Wealth Infrastructure Platform API
- * OpenAPI spec version: 0.2.0
+ * OpenAPI spec version: 0.3.0
  */
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
@@ -17,13 +17,23 @@ import type {
 } from "@tanstack/react-query";
 
 import type {
+  AdminListOnboarding200,
   AuthResponse,
   AuthUser,
+  DeclarationsInput,
   ErrorResponse,
+  FinancialSituationInput,
   HealthStatus,
+  InvestmentExperienceInput,
+  InvestmentObjectivesInput,
   LoginRequest,
   MessageResponse,
+  OnboardingProfile,
+  OnboardingStepResponse,
+  PersonalInfoInput,
   RegisterRequest,
+  SourceOfWealthInput,
+  TaxInfoInput,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -36,7 +46,6 @@ type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 /**
- * Returns server health status
  * @summary Health check
  */
 export const getHealthCheckUrl = () => {
@@ -419,6 +428,842 @@ export function useGetMe<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getGetMeQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get current user's onboarding profile
+ */
+export const getGetOnboardingUrl = () => {
+  return `/api/onboarding/me`;
+};
+
+export const getOnboarding = async (
+  options?: RequestInit,
+): Promise<OnboardingProfile> => {
+  return customFetch<OnboardingProfile>(getGetOnboardingUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetOnboardingQueryKey = () => {
+  return [`/api/onboarding/me`] as const;
+};
+
+export const getGetOnboardingQueryOptions = <
+  TData = Awaited<ReturnType<typeof getOnboarding>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getOnboarding>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetOnboardingQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getOnboarding>>> = ({
+    signal,
+  }) => getOnboarding({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getOnboarding>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetOnboardingQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getOnboarding>>
+>;
+export type GetOnboardingQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Get current user's onboarding profile
+ */
+
+export function useGetOnboarding<
+  TData = Awaited<ReturnType<typeof getOnboarding>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getOnboarding>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetOnboardingQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Save personal information step
+ */
+export const getSavePersonalInfoUrl = () => {
+  return `/api/onboarding/personal`;
+};
+
+export const savePersonalInfo = async (
+  personalInfoInput: PersonalInfoInput,
+  options?: RequestInit,
+): Promise<OnboardingStepResponse> => {
+  return customFetch<OnboardingStepResponse>(getSavePersonalInfoUrl(), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(personalInfoInput),
+  });
+};
+
+export const getSavePersonalInfoMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof savePersonalInfo>>,
+    TError,
+    { data: BodyType<PersonalInfoInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof savePersonalInfo>>,
+  TError,
+  { data: BodyType<PersonalInfoInput> },
+  TContext
+> => {
+  const mutationKey = ["savePersonalInfo"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof savePersonalInfo>>,
+    { data: BodyType<PersonalInfoInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return savePersonalInfo(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SavePersonalInfoMutationResult = NonNullable<
+  Awaited<ReturnType<typeof savePersonalInfo>>
+>;
+export type SavePersonalInfoMutationBody = BodyType<PersonalInfoInput>;
+export type SavePersonalInfoMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Save personal information step
+ */
+export const useSavePersonalInfo = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof savePersonalInfo>>,
+    TError,
+    { data: BodyType<PersonalInfoInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof savePersonalInfo>>,
+  TError,
+  { data: BodyType<PersonalInfoInput> },
+  TContext
+> => {
+  return useMutation(getSavePersonalInfoMutationOptions(options));
+};
+
+/**
+ * @summary Save tax and residency step
+ */
+export const getSaveTaxInfoUrl = () => {
+  return `/api/onboarding/tax`;
+};
+
+export const saveTaxInfo = async (
+  taxInfoInput: TaxInfoInput,
+  options?: RequestInit,
+): Promise<OnboardingStepResponse> => {
+  return customFetch<OnboardingStepResponse>(getSaveTaxInfoUrl(), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(taxInfoInput),
+  });
+};
+
+export const getSaveTaxInfoMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof saveTaxInfo>>,
+    TError,
+    { data: BodyType<TaxInfoInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof saveTaxInfo>>,
+  TError,
+  { data: BodyType<TaxInfoInput> },
+  TContext
+> => {
+  const mutationKey = ["saveTaxInfo"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof saveTaxInfo>>,
+    { data: BodyType<TaxInfoInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return saveTaxInfo(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SaveTaxInfoMutationResult = NonNullable<
+  Awaited<ReturnType<typeof saveTaxInfo>>
+>;
+export type SaveTaxInfoMutationBody = BodyType<TaxInfoInput>;
+export type SaveTaxInfoMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Save tax and residency step
+ */
+export const useSaveTaxInfo = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof saveTaxInfo>>,
+    TError,
+    { data: BodyType<TaxInfoInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof saveTaxInfo>>,
+  TError,
+  { data: BodyType<TaxInfoInput> },
+  TContext
+> => {
+  return useMutation(getSaveTaxInfoMutationOptions(options));
+};
+
+/**
+ * @summary Save financial situation step
+ */
+export const getSaveFinancialSituationUrl = () => {
+  return `/api/onboarding/financial`;
+};
+
+export const saveFinancialSituation = async (
+  financialSituationInput: FinancialSituationInput,
+  options?: RequestInit,
+): Promise<OnboardingStepResponse> => {
+  return customFetch<OnboardingStepResponse>(getSaveFinancialSituationUrl(), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(financialSituationInput),
+  });
+};
+
+export const getSaveFinancialSituationMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof saveFinancialSituation>>,
+    TError,
+    { data: BodyType<FinancialSituationInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof saveFinancialSituation>>,
+  TError,
+  { data: BodyType<FinancialSituationInput> },
+  TContext
+> => {
+  const mutationKey = ["saveFinancialSituation"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof saveFinancialSituation>>,
+    { data: BodyType<FinancialSituationInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return saveFinancialSituation(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SaveFinancialSituationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof saveFinancialSituation>>
+>;
+export type SaveFinancialSituationMutationBody =
+  BodyType<FinancialSituationInput>;
+export type SaveFinancialSituationMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Save financial situation step
+ */
+export const useSaveFinancialSituation = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof saveFinancialSituation>>,
+    TError,
+    { data: BodyType<FinancialSituationInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof saveFinancialSituation>>,
+  TError,
+  { data: BodyType<FinancialSituationInput> },
+  TContext
+> => {
+  return useMutation(getSaveFinancialSituationMutationOptions(options));
+};
+
+/**
+ * @summary Save investment objectives step
+ */
+export const getSaveInvestmentObjectivesUrl = () => {
+  return `/api/onboarding/objectives`;
+};
+
+export const saveInvestmentObjectives = async (
+  investmentObjectivesInput: InvestmentObjectivesInput,
+  options?: RequestInit,
+): Promise<OnboardingStepResponse> => {
+  return customFetch<OnboardingStepResponse>(getSaveInvestmentObjectivesUrl(), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(investmentObjectivesInput),
+  });
+};
+
+export const getSaveInvestmentObjectivesMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof saveInvestmentObjectives>>,
+    TError,
+    { data: BodyType<InvestmentObjectivesInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof saveInvestmentObjectives>>,
+  TError,
+  { data: BodyType<InvestmentObjectivesInput> },
+  TContext
+> => {
+  const mutationKey = ["saveInvestmentObjectives"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof saveInvestmentObjectives>>,
+    { data: BodyType<InvestmentObjectivesInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return saveInvestmentObjectives(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SaveInvestmentObjectivesMutationResult = NonNullable<
+  Awaited<ReturnType<typeof saveInvestmentObjectives>>
+>;
+export type SaveInvestmentObjectivesMutationBody =
+  BodyType<InvestmentObjectivesInput>;
+export type SaveInvestmentObjectivesMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Save investment objectives step
+ */
+export const useSaveInvestmentObjectives = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof saveInvestmentObjectives>>,
+    TError,
+    { data: BodyType<InvestmentObjectivesInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof saveInvestmentObjectives>>,
+  TError,
+  { data: BodyType<InvestmentObjectivesInput> },
+  TContext
+> => {
+  return useMutation(getSaveInvestmentObjectivesMutationOptions(options));
+};
+
+/**
+ * @summary Save investment experience step
+ */
+export const getSaveInvestmentExperienceUrl = () => {
+  return `/api/onboarding/experience`;
+};
+
+export const saveInvestmentExperience = async (
+  investmentExperienceInput: InvestmentExperienceInput,
+  options?: RequestInit,
+): Promise<OnboardingStepResponse> => {
+  return customFetch<OnboardingStepResponse>(getSaveInvestmentExperienceUrl(), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(investmentExperienceInput),
+  });
+};
+
+export const getSaveInvestmentExperienceMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof saveInvestmentExperience>>,
+    TError,
+    { data: BodyType<InvestmentExperienceInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof saveInvestmentExperience>>,
+  TError,
+  { data: BodyType<InvestmentExperienceInput> },
+  TContext
+> => {
+  const mutationKey = ["saveInvestmentExperience"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof saveInvestmentExperience>>,
+    { data: BodyType<InvestmentExperienceInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return saveInvestmentExperience(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SaveInvestmentExperienceMutationResult = NonNullable<
+  Awaited<ReturnType<typeof saveInvestmentExperience>>
+>;
+export type SaveInvestmentExperienceMutationBody =
+  BodyType<InvestmentExperienceInput>;
+export type SaveInvestmentExperienceMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Save investment experience step
+ */
+export const useSaveInvestmentExperience = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof saveInvestmentExperience>>,
+    TError,
+    { data: BodyType<InvestmentExperienceInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof saveInvestmentExperience>>,
+  TError,
+  { data: BodyType<InvestmentExperienceInput> },
+  TContext
+> => {
+  return useMutation(getSaveInvestmentExperienceMutationOptions(options));
+};
+
+/**
+ * @summary Save source of wealth step
+ */
+export const getSaveSourceOfWealthUrl = () => {
+  return `/api/onboarding/source-of-wealth`;
+};
+
+export const saveSourceOfWealth = async (
+  sourceOfWealthInput: SourceOfWealthInput,
+  options?: RequestInit,
+): Promise<OnboardingStepResponse> => {
+  return customFetch<OnboardingStepResponse>(getSaveSourceOfWealthUrl(), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(sourceOfWealthInput),
+  });
+};
+
+export const getSaveSourceOfWealthMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof saveSourceOfWealth>>,
+    TError,
+    { data: BodyType<SourceOfWealthInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof saveSourceOfWealth>>,
+  TError,
+  { data: BodyType<SourceOfWealthInput> },
+  TContext
+> => {
+  const mutationKey = ["saveSourceOfWealth"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof saveSourceOfWealth>>,
+    { data: BodyType<SourceOfWealthInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return saveSourceOfWealth(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SaveSourceOfWealthMutationResult = NonNullable<
+  Awaited<ReturnType<typeof saveSourceOfWealth>>
+>;
+export type SaveSourceOfWealthMutationBody = BodyType<SourceOfWealthInput>;
+export type SaveSourceOfWealthMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Save source of wealth step
+ */
+export const useSaveSourceOfWealth = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof saveSourceOfWealth>>,
+    TError,
+    { data: BodyType<SourceOfWealthInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof saveSourceOfWealth>>,
+  TError,
+  { data: BodyType<SourceOfWealthInput> },
+  TContext
+> => {
+  return useMutation(getSaveSourceOfWealthMutationOptions(options));
+};
+
+/**
+ * @summary Save declarations and consent step
+ */
+export const getSaveDeclarationsUrl = () => {
+  return `/api/onboarding/declarations`;
+};
+
+export const saveDeclarations = async (
+  declarationsInput: DeclarationsInput,
+  options?: RequestInit,
+): Promise<OnboardingStepResponse> => {
+  return customFetch<OnboardingStepResponse>(getSaveDeclarationsUrl(), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(declarationsInput),
+  });
+};
+
+export const getSaveDeclarationsMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof saveDeclarations>>,
+    TError,
+    { data: BodyType<DeclarationsInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof saveDeclarations>>,
+  TError,
+  { data: BodyType<DeclarationsInput> },
+  TContext
+> => {
+  const mutationKey = ["saveDeclarations"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof saveDeclarations>>,
+    { data: BodyType<DeclarationsInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return saveDeclarations(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SaveDeclarationsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof saveDeclarations>>
+>;
+export type SaveDeclarationsMutationBody = BodyType<DeclarationsInput>;
+export type SaveDeclarationsMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Save declarations and consent step
+ */
+export const useSaveDeclarations = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof saveDeclarations>>,
+    TError,
+    { data: BodyType<DeclarationsInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof saveDeclarations>>,
+  TError,
+  { data: BodyType<DeclarationsInput> },
+  TContext
+> => {
+  return useMutation(getSaveDeclarationsMutationOptions(options));
+};
+
+/**
+ * @summary Submit completed onboarding
+ */
+export const getSubmitOnboardingUrl = () => {
+  return `/api/onboarding/submit`;
+};
+
+export const submitOnboarding = async (
+  options?: RequestInit,
+): Promise<OnboardingStepResponse> => {
+  return customFetch<OnboardingStepResponse>(getSubmitOnboardingUrl(), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getSubmitOnboardingMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof submitOnboarding>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof submitOnboarding>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = ["submitOnboarding"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof submitOnboarding>>,
+    void
+  > = () => {
+    return submitOnboarding(requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SubmitOnboardingMutationResult = NonNullable<
+  Awaited<ReturnType<typeof submitOnboarding>>
+>;
+
+export type SubmitOnboardingMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Submit completed onboarding
+ */
+export const useSubmitOnboarding = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof submitOnboarding>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof submitOnboarding>>,
+  TError,
+  void,
+  TContext
+> => {
+  return useMutation(getSubmitOnboardingMutationOptions(options));
+};
+
+/**
+ * @summary List all onboarding profiles (admin only)
+ */
+export const getAdminListOnboardingUrl = () => {
+  return `/api/admin/onboarding`;
+};
+
+export const adminListOnboarding = async (
+  options?: RequestInit,
+): Promise<AdminListOnboarding200> => {
+  return customFetch<AdminListOnboarding200>(getAdminListOnboardingUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getAdminListOnboardingQueryKey = () => {
+  return [`/api/admin/onboarding`] as const;
+};
+
+export const getAdminListOnboardingQueryOptions = <
+  TData = Awaited<ReturnType<typeof adminListOnboarding>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof adminListOnboarding>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getAdminListOnboardingQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof adminListOnboarding>>
+  > = ({ signal }) => adminListOnboarding({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof adminListOnboarding>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type AdminListOnboardingQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminListOnboarding>>
+>;
+export type AdminListOnboardingQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary List all onboarding profiles (admin only)
+ */
+
+export function useAdminListOnboarding<
+  TData = Awaited<ReturnType<typeof adminListOnboarding>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof adminListOnboarding>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getAdminListOnboardingQueryOptions(options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

@@ -1,0 +1,285 @@
+You are a senior fintech product architect, regulated platform designer, and full-stack TypeScript engineer.
+
+Continue this project with SPRINT 3 only.
+
+Project naming:
+- HoldCo: Gen2 Holdings
+- Platform brand: Sentinel
+- Customer-facing label: Sentinel by Gen2
+
+CONTEXT
+This is a UK wealth infrastructure platform prototype.
+
+It must reflect:
+- institutional credibility
+- compliance-conscious design
+- strong auditability
+- structured investor onboarding
+
+This sprint builds the investor onboarding experience.
+
+Do not build risk scoring yet.
+Do not build portfolio proposals yet.
+Do not start Sprint 4.
+
+--------------------------------
+
+SPRINT 3 GOAL
+
+Create a complete multi-step onboarding flow where a new investor provides the information required to create a platform account profile.
+
+The onboarding must feel:
+- serious
+- professional
+- calm
+- structured
+- transparent
+
+Not like a consumer fintech app.
+
+--------------------------------
+
+CORE ONBOARDING PRINCIPLES
+
+The onboarding must:
+
+• collect structured investor information
+• clearly explain why information is requested
+• allow saving progress
+• produce an audit trail
+• support compliance review later
+• be extendable for AML/KYC checks later
+
+Do NOT make misleading regulatory claims.
+
+--------------------------------
+
+USER FLOW
+
+Authenticated user → /app/onboarding
+
+Steps:
+
+1. Welcome / Overview
+2. Personal Information
+3. Residency & Tax Status
+4. Financial Situation
+5. Investment Objectives
+6. Investment Experience
+7. Source of Wealth
+8. Declarations & Consent
+9. Review & Submit
+
+--------------------------------
+
+ONBOARDING UX REQUIREMENTS
+
+• multi-step progress indicator
+• back/forward navigation
+• save progress automatically
+• clear validation
+• clean institutional design
+• calm microcopy
+• avoid overwhelming the user
+
+Design direction:
+Stripe onboarding + institutional banking portal.
+
+--------------------------------
+
+DATABASE REQUIREMENTS
+
+Extend existing schema.
+
+Create or update models for:
+
+OnboardingProfile
+FinancialSituation
+InvestmentObjectives
+InvestmentExperience
+SourceOfWealth
+DeclarationConsent
+
+Example fields to capture:
+
+Personal info
+- legalName
+- dateOfBirth
+- nationality
+- residenceCountry
+
+Tax / residency
+- taxResidencyCountry
+- taxIdentificationNumber placeholder
+
+Financial situation
+- approximate net worth band
+- annual income band
+- liquid assets band
+
+Investment objectives
+- time horizon
+- risk tolerance self-assessment placeholder
+- purpose of investing
+
+Investment experience
+- experience with equities
+- bonds
+- funds
+- derivatives
+- years investing
+
+Source of wealth
+- employment
+- business ownership
+- inheritance
+- investments
+- other placeholder
+
+Declarations
+- confirmation of accuracy
+- risk acknowledgement
+- consent to platform terms
+
+Include timestamps and relations to User.
+
+--------------------------------
+
+AUDIT LOGGING
+
+Every step submission must log:
+
+eventType: onboarding_step_completed
+userId
+stepName
+timestamp
+
+Final submission should log:
+
+eventType: onboarding_submitted
+
+--------------------------------
+
+FORM VALIDATION
+
+Use Zod or equivalent.
+
+Validate:
+
+• required fields
+• date formats
+• numeric ranges where relevant
+• enum selections
+• confirmation checkboxes
+
+Ensure server-side validation.
+
+--------------------------------
+
+SAVE PROGRESS
+
+The onboarding must allow:
+
+• partial completion
+• resume later
+• updating previous answers
+
+Implement clean database updates for each step.
+
+--------------------------------
+
+REVIEW SCREEN
+
+Before final submission show:
+
+• full summary of answers
+• edit links to each section
+• confirmation checkbox
+
+User must explicitly submit.
+
+--------------------------------
+
+ADMIN VISIBILITY
+
+For now build a basic admin placeholder page:
+
+/admin/onboarding
+
+Where admin users can see:
+
+• list of submitted onboarding profiles
+• status (draft / submitted)
+• basic profile overview
+
+No complex workflow yet.
+
+--------------------------------
+
+COMPONENTS TO BUILD
+
+Reusable components:
+
+OnboardingLayout
+OnboardingStep
+ProgressIndicator
+FormSection
+SummaryCard
+DeclarationCheckbox
+ReviewTable
+
+--------------------------------
+
+UX COPY GUIDANCE
+
+Tone must be:
+
+• clear
+• calm
+• transparent
+• non-salesy
+
+Example microcopy:
+
+"To ensure the platform is appropriate for your circumstances we ask a number of questions about your financial situation and investment experience."
+
+--------------------------------
+
+IMPORTANT CONSTRAINTS
+
+• Do not perform risk scoring yet
+• Do not generate portfolio recommendations yet
+• Do not implement AML integrations
+• Do not start Sprint 4
+• Avoid regulatory overstatements
+• Do not store sensitive data insecurely
+
+--------------------------------
+
+OUTPUT FORMAT
+
+1. Restate Sprint 3 goal
+2. List files to create or modify
+3. Show updated file tree
+4. Generate key files in full
+5. Show Prisma schema updates
+6. Explain database migration
+7. Explain how onboarding flow works
+8. Explain how to test onboarding in Replit
+9. Update README
+10. Stop
+
+--------------------------------
+
+QUALITY BAR
+
+The onboarding should feel like a professional institutional platform.
+
+It should look credible to:
+• HNW investors
+• compliance teams
+• institutional partners
+• regulators reviewing UX
+
+Start with Sprint 3 only.
+Do not continue to Sprint 4.

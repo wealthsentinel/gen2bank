@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * Sentinel by Gen2 - Wealth Infrastructure Platform API
- * OpenAPI spec version: 0.2.0
+ * OpenAPI spec version: 0.3.0
  */
 export interface HealthStatus {
   status: string;
@@ -46,65 +46,112 @@ export interface ErrorResponse {
   details?: ErrorResponseDetails;
 }
 
-export type UserRole = (typeof UserRole)[keyof typeof UserRole];
+export type OnboardingStatus =
+  (typeof OnboardingStatus)[keyof typeof OnboardingStatus];
 
-export const UserRole = {
-  SUPER_ADMIN: "SUPER_ADMIN",
-  ADMIN: "ADMIN",
-  ADVISER: "ADVISER",
-  CLIENT: "CLIENT",
-  READ_ONLY: "READ_ONLY",
+export const OnboardingStatus = {
+  DRAFT: "DRAFT",
+  SUBMITTED: "SUBMITTED",
+  UNDER_REVIEW: "UNDER_REVIEW",
+  APPROVED: "APPROVED",
+  REJECTED: "REJECTED",
 } as const;
 
-export type AccountType = (typeof AccountType)[keyof typeof AccountType];
+export interface OnboardingStepResponse {
+  status: string;
+  currentStep: number;
+  message: string;
+}
 
-export const AccountType = {
-  ISA: "ISA",
-  GIA: "GIA",
-  SIPP: "SIPP",
-  JISA: "JISA",
-  LISA: "LISA",
-  BOND: "BOND",
-  PENSION: "PENSION",
-  OFFSHORE: "OFFSHORE",
-  OTHER: "OTHER",
-} as const;
+export interface PersonalInfoInput {
+  legalFirstName: string;
+  legalLastName: string;
+  dateOfBirth: string;
+  nationality: string;
+  residenceCountry: string;
+}
 
-export type RiskBand = (typeof RiskBand)[keyof typeof RiskBand];
+export interface TaxInfoInput {
+  taxResidencyCountry: string;
+  taxIdentificationNumber?: string;
+  isUsPerson: boolean;
+}
 
-export const RiskBand = {
-  VERY_LOW: "VERY_LOW",
-  LOW: "LOW",
-  MEDIUM_LOW: "MEDIUM_LOW",
-  MEDIUM: "MEDIUM",
-  MEDIUM_HIGH: "MEDIUM_HIGH",
-  HIGH: "HIGH",
-  VERY_HIGH: "VERY_HIGH",
-} as const;
+export interface FinancialSituationInput {
+  netWorthBand: string;
+  annualIncomeBand: string;
+  liquidAssetsBand: string;
+}
 
-export type AuditEventType =
-  (typeof AuditEventType)[keyof typeof AuditEventType];
+export interface InvestmentObjectivesInput {
+  timeHorizon: string;
+  purposeOfInvesting: string;
+  riskToleranceSelfAssessment?: string;
+  primaryGoal: string;
+}
 
-export const AuditEventType = {
-  USER_CREATED: "USER_CREATED",
-  USER_UPDATED: "USER_UPDATED",
-  USER_DELETED: "USER_DELETED",
-  LOGIN: "LOGIN",
-  LOGOUT: "LOGOUT",
-  PASSWORD_CHANGED: "PASSWORD_CHANGED",
-  PROFILE_UPDATED: "PROFILE_UPDATED",
-  ACCOUNT_CREATED: "ACCOUNT_CREATED",
-  ACCOUNT_UPDATED: "ACCOUNT_UPDATED",
-  PORTFOLIO_CREATED: "PORTFOLIO_CREATED",
-  PORTFOLIO_UPDATED: "PORTFOLIO_UPDATED",
-  RISK_ASSESSMENT_COMPLETED: "RISK_ASSESSMENT_COMPLETED",
-  DOCUMENT_UPLOADED: "DOCUMENT_UPLOADED",
-  ADMIN_ACTION: "ADMIN_ACTION",
-  SIGN_UP_SUCCESS: "SIGN_UP_SUCCESS",
-  SIGN_IN_SUCCESS: "SIGN_IN_SUCCESS",
-  SIGN_IN_FAILURE: "SIGN_IN_FAILURE",
-  SIGN_OUT: "SIGN_OUT",
-  UNAUTHORIZED_ROUTE_ATTEMPT: "UNAUTHORIZED_ROUTE_ATTEMPT",
-  ROLE_DENIED: "ROLE_DENIED",
-  ACCOUNT_LOCKED: "ACCOUNT_LOCKED",
-} as const;
+export interface InvestmentExperienceInput {
+  yearsInvesting: string;
+  experienceEquities: string;
+  experienceBonds: string;
+  experienceFunds: string;
+  experienceDerivatives: string;
+  totalPortfolioSize?: string;
+}
+
+export interface SourceOfWealthInput {
+  sourceEmployment: boolean;
+  sourceBusinessOwnership: boolean;
+  sourceInheritance: boolean;
+  sourceInvestments: boolean;
+  sourceOther: boolean;
+  sourceOtherDescription?: string;
+  wealthNarrative?: string;
+}
+
+export interface DeclarationsInput {
+  confirmedAccuracy: boolean;
+  acknowledgedRisk: boolean;
+  consentedToTerms: boolean;
+  consentedToDataProcessing: boolean;
+}
+
+export type OnboardingProfileFinancialSituation = { [key: string]: unknown };
+
+export type OnboardingProfileInvestmentObjectives = { [key: string]: unknown };
+
+export type OnboardingProfileInvestmentExperience = { [key: string]: unknown };
+
+export type OnboardingProfileSourceOfWealth = { [key: string]: unknown };
+
+export type OnboardingProfileDeclarationConsent = { [key: string]: unknown };
+
+export interface OnboardingProfile {
+  id: string;
+  userId: string;
+  status: OnboardingStatus;
+  currentStep: number;
+  legalFirstName?: string;
+  legalLastName?: string;
+  dateOfBirth?: string;
+  nationality?: string;
+  residenceCountry?: string;
+  taxResidencyCountry?: string;
+  taxIdentificationNumber?: string;
+  isUsPerson?: boolean;
+  financialSituation?: OnboardingProfileFinancialSituation;
+  investmentObjectives?: OnboardingProfileInvestmentObjectives;
+  investmentExperience?: OnboardingProfileInvestmentExperience;
+  sourceOfWealth?: OnboardingProfileSourceOfWealth;
+  declarationConsent?: OnboardingProfileDeclarationConsent;
+  submittedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+  userEmail?: string;
+  userFirstName?: string;
+  userLastName?: string;
+}
+
+export type AdminListOnboarding200 = {
+  profiles: OnboardingProfile[];
+};

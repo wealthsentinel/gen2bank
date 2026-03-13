@@ -27,7 +27,8 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 
 - Sprint 0 ✅ Foundation
 - Sprint 2 ✅ Authentication, RBAC, security
-- Sprint 3 🔜 Onboarding, risk profiling
+- Sprint 3 ✅ Investor onboarding (9-step flow, DB persistence, audit logging, admin view)
+- Sprint 4 🔜 Risk profiling, portfolio proposals
 
 ## Structure
 
@@ -112,6 +113,26 @@ pnpm --filter @workspace/scripts run seed-dev
 # Creates: admin@gen2.dev / Admin1234Dev! (ADMIN)
 #          client@gen2.dev / Client1234Dev! (CLIENT)
 ```
+
+## Onboarding Architecture (Sprint 3)
+
+**9 Steps:** Welcome → Personal → Tax & Residency → Financial → Objectives → Experience → Source of Wealth → Declarations → Review & Submit
+
+**Data model:**
+- `onboarding_profiles` — master record (status DRAFT/SUBMITTED/UNDER_REVIEW/APPROVED/REJECTED, currentStep, personal info, tax info)
+- `financial_situations` — net worth/income/liquid assets bands
+- `investment_objectives` — time horizon, primary goal, purpose, risk tolerance self-assessment
+- `investment_experiences` — years investing + per-asset-class experience levels
+- `source_of_wealth` — boolean flags per source + narrative
+- `declaration_consents` — four required declarations with confirmedAt timestamp
+
+**Save model:** Each step PUTs to `/api/onboarding/<step>`, upserts the relevant table. Progress is tracked via `currentStep`. Users can resume at any step.
+
+**Audit events:** `ONBOARDING_STEP_COMPLETED` on each save, `ONBOARDING_SUBMITTED` on final submission.
+
+**Frontend state:** `OnboardingContext` manages data fetching and step-save operations. `ProgressIndicator` allows backward navigation to completed steps.
+
+**Admin view:** `/admin/onboarding` — list of all profiles with status, progress bar, legal name, submitted date (ADMIN+).
 
 ## Key Commands
 

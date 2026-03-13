@@ -1,19 +1,38 @@
 import { Link } from "wouter";
-import { Hexagon, LogOut, User } from "lucide-react";
+import { Hexagon, LogOut, User, ArrowRight, ClipboardList } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { RoleBadge } from "@/components/auth/RoleBadge";
 import { displayName } from "@/lib/auth";
 import { useLocation } from "wouter";
+import { useEffect, useState } from "react";
+
+interface OnboardingStatus {
+  status: string;
+  currentStep: number;
+}
 
 function AppShell() {
   const { user, logout } = useAuth();
   const [, navigate] = useLocation();
+  const [onboarding, setOnboarding] = useState<OnboardingStatus | null>(null);
+
+  useEffect(() => {
+    fetch("/api/onboarding/me", { credentials: "include" })
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.id) setOnboarding({ status: d.status, currentStep: d.currentStep });
+      })
+      .catch(() => {});
+  }, []);
 
   async function handleLogout() {
     await logout();
     navigate("/");
   }
+
+  const onboardingComplete = onboarding?.status === "SUBMITTED" || onboarding?.status === "APPROVED";
+  const onboardingInProgress = onboarding && !onboardingComplete;
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
@@ -70,22 +89,76 @@ function AppShell() {
           </div>
         </div>
 
-        {/* Sprint 2 notice */}
-        <div className="mt-10 rounded-lg border border-border/30 bg-secondary/10 px-5 py-4">
-          <p className="text-sm font-medium text-foreground">Sprint 2 — Platform shell</p>
-          <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
-            Authentication and session management are active. Portfolio, risk assessment, and adviser tooling will be available in subsequent sprints.
-          </p>
-        </div>
+        {/* Onboarding CTA — shown if not yet submitted */}
+        {!onboardingComplete && (
+          <div className="mt-8">
+            <div className="rounded-lg border border-border/50 bg-card p-6">
+              <div className="flex items-start gap-4">
+                <div className="flex-shrink-0 mt-0.5">
+                  <ClipboardList className="h-5 w-5 text-muted-foreground" strokeWidth={1.5} />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-foreground">
+                    {onboardingInProgress
+                      ? "Complete your account application"
+                      : "Begin your account application"}
+                  </p>
+                  <p className="mt-1.5 text-xs text-muted-foreground leading-relaxed">
+                    {onboardingInProgress
+                      ? `Your application is in progress (step ${onboarding.currentStep} of 9). You can pick up where you left off at any time.`
+                      : "To access the full platform, please complete your investor account application. This takes approximately 10–15 minutes."}
+                  </p>
+                  {onboardingInProgress && (
+                    <div className="mt-3 flex items-center gap-2">
+                      <div className="flex-1 h-1 bg-border/30 rounded-full max-w-32">
+                        <div
+                          className="h-full bg-foreground/50 rounded-full transition-all"
+                          style={{ width: `${((onboarding.currentStep - 1) / 8) * 100}%` }}
+                        />
+                      </div>
+                      <span className="text-[11px] text-muted-foreground">
+                        Step {onboarding.currentStep} of 9
+                      </span>
+                    </div>
+                  )}
+                </div>
+                <Link
+                  href="/app/onboarding"
+                  className="flex-shrink-0 inline-flex items-center gap-1.5 rounded-md bg-foreground px-4 py-2 text-xs font-medium text-background hover:bg-foreground/90 transition-all"
+                >
+                  {onboardingInProgress ? "Continue" : "Start"}
+                  <ArrowRight className="h-3 w-3" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        )}
 
-        {/* Admin link — only shown to admins */}
+        {/* Submitted notice */}
+        {onboardingComplete && (
+          <div className="mt-8 rounded-lg border border-border/30 bg-secondary/10 px-5 py-4">
+            <p className="text-sm font-medium text-foreground">Application submitted</p>
+            <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
+              Your account application has been submitted and is under review. Our team will be in
+              touch regarding approval and next steps.
+            </p>
+          </div>
+        )}
+
+        {/* Admin links */}
         {user && (user.role === "ADMIN" || user.role === "SUPER_ADMIN") && (
-          <div className="mt-4">
+          <div className="mt-6 flex gap-4">
             <Link
               href="/admin"
               className="inline-flex items-center text-sm font-medium text-primary underline underline-offset-4 hover:opacity-80 transition-opacity"
             >
-              Open admin area →
+              Admin area →
+            </Link>
+            <Link
+              href="/admin/onboarding"
+              className="inline-flex items-center text-sm font-medium text-primary underline underline-offset-4 hover:opacity-80 transition-opacity"
+            >
+              Onboarding admin →
             </Link>
           </div>
         )}

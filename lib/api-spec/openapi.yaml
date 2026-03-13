@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Api
-  version: 0.2.0
+  version: 0.3.0
   description: Sentinel by Gen2 - Wealth Infrastructure Platform API
 servers:
   - url: /api
@@ -11,13 +11,16 @@ tags:
     description: Health operations
   - name: auth
     description: Authentication operations
+  - name: onboarding
+    description: Investor onboarding
+  - name: admin
+    description: Admin operations
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -81,12 +84,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-        "429":
-          description: Too many attempts
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
 
   /auth/logout:
     post:
@@ -115,6 +112,203 @@ paths:
                 $ref: "#/components/schemas/AuthUser"
         "401":
           description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /onboarding/me:
+    get:
+      operationId: getOnboarding
+      tags: [onboarding]
+      summary: Get current user's onboarding profile
+      responses:
+        "200":
+          description: Onboarding profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OnboardingProfile"
+        "404":
+          description: No profile yet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /onboarding/personal:
+    put:
+      operationId: savePersonalInfo
+      tags: [onboarding]
+      summary: Save personal information step
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PersonalInfoInput"
+      responses:
+        "200":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OnboardingStepResponse"
+
+  /onboarding/tax:
+    put:
+      operationId: saveTaxInfo
+      tags: [onboarding]
+      summary: Save tax and residency step
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaxInfoInput"
+      responses:
+        "200":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OnboardingStepResponse"
+
+  /onboarding/financial:
+    put:
+      operationId: saveFinancialSituation
+      tags: [onboarding]
+      summary: Save financial situation step
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FinancialSituationInput"
+      responses:
+        "200":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OnboardingStepResponse"
+
+  /onboarding/objectives:
+    put:
+      operationId: saveInvestmentObjectives
+      tags: [onboarding]
+      summary: Save investment objectives step
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvestmentObjectivesInput"
+      responses:
+        "200":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OnboardingStepResponse"
+
+  /onboarding/experience:
+    put:
+      operationId: saveInvestmentExperience
+      tags: [onboarding]
+      summary: Save investment experience step
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvestmentExperienceInput"
+      responses:
+        "200":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OnboardingStepResponse"
+
+  /onboarding/source-of-wealth:
+    put:
+      operationId: saveSourceOfWealth
+      tags: [onboarding]
+      summary: Save source of wealth step
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SourceOfWealthInput"
+      responses:
+        "200":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OnboardingStepResponse"
+
+  /onboarding/declarations:
+    put:
+      operationId: saveDeclarations
+      tags: [onboarding]
+      summary: Save declarations and consent step
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeclarationsInput"
+      responses:
+        "200":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OnboardingStepResponse"
+
+  /onboarding/submit:
+    post:
+      operationId: submitOnboarding
+      tags: [onboarding]
+      summary: Submit completed onboarding
+      responses:
+        "200":
+          description: Submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OnboardingStepResponse"
+        "400":
+          description: Incomplete
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/onboarding:
+    get:
+      operationId: adminListOnboarding
+      tags: [admin]
+      summary: List all onboarding profiles (admin only)
+      responses:
+        "200":
+          description: List of profiles
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  profiles:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/OnboardingProfile"
+                required:
+                  - profiles
+        "403":
+          description: Forbidden
           content:
             application/json:
               schema:
@@ -211,60 +405,213 @@ components:
       required:
         - error
 
-    UserRole:
+    OnboardingStatus:
       type: string
       enum:
-        - SUPER_ADMIN
-        - ADMIN
-        - ADVISER
-        - CLIENT
-        - READ_ONLY
+        - DRAFT
+        - SUBMITTED
+        - UNDER_REVIEW
+        - APPROVED
+        - REJECTED
 
-    AccountType:
-      type: string
-      enum:
-        - ISA
-        - GIA
-        - SIPP
-        - JISA
-        - LISA
-        - BOND
-        - PENSION
-        - OFFSHORE
-        - OTHER
+    OnboardingStepResponse:
+      type: object
+      properties:
+        status:
+          type: string
+        currentStep:
+          type: integer
+        message:
+          type: string
+      required:
+        - status
+        - currentStep
+        - message
 
-    RiskBand:
-      type: string
-      enum:
-        - VERY_LOW
-        - LOW
-        - MEDIUM_LOW
-        - MEDIUM
-        - MEDIUM_HIGH
-        - HIGH
-        - VERY_HIGH
+    PersonalInfoInput:
+      type: object
+      properties:
+        legalFirstName:
+          type: string
+        legalLastName:
+          type: string
+        dateOfBirth:
+          type: string
+        nationality:
+          type: string
+        residenceCountry:
+          type: string
+      required:
+        - legalFirstName
+        - legalLastName
+        - dateOfBirth
+        - nationality
+        - residenceCountry
 
-    AuditEventType:
-      type: string
-      enum:
-        - USER_CREATED
-        - USER_UPDATED
-        - USER_DELETED
-        - LOGIN
-        - LOGOUT
-        - PASSWORD_CHANGED
-        - PROFILE_UPDATED
-        - ACCOUNT_CREATED
-        - ACCOUNT_UPDATED
-        - PORTFOLIO_CREATED
-        - PORTFOLIO_UPDATED
-        - RISK_ASSESSMENT_COMPLETED
-        - DOCUMENT_UPLOADED
-        - ADMIN_ACTION
-        - SIGN_UP_SUCCESS
-        - SIGN_IN_SUCCESS
-        - SIGN_IN_FAILURE
-        - SIGN_OUT
-        - UNAUTHORIZED_ROUTE_ATTEMPT
-        - ROLE_DENIED
-        - ACCOUNT_LOCKED
+    TaxInfoInput:
+      type: object
+      properties:
+        taxResidencyCountry:
+          type: string
+        taxIdentificationNumber:
+          type: string
+        isUsPerson:
+          type: boolean
+      required:
+        - taxResidencyCountry
+        - isUsPerson
+
+    FinancialSituationInput:
+      type: object
+      properties:
+        netWorthBand:
+          type: string
+        annualIncomeBand:
+          type: string
+        liquidAssetsBand:
+          type: string
+      required:
+        - netWorthBand
+        - annualIncomeBand
+        - liquidAssetsBand
+
+    InvestmentObjectivesInput:
+      type: object
+      properties:
+        timeHorizon:
+          type: string
+        purposeOfInvesting:
+          type: string
+        riskToleranceSelfAssessment:
+          type: string
+        primaryGoal:
+          type: string
+      required:
+        - timeHorizon
+        - purposeOfInvesting
+        - primaryGoal
+
+    InvestmentExperienceInput:
+      type: object
+      properties:
+        yearsInvesting:
+          type: string
+        experienceEquities:
+          type: string
+        experienceBonds:
+          type: string
+        experienceFunds:
+          type: string
+        experienceDerivatives:
+          type: string
+        totalPortfolioSize:
+          type: string
+      required:
+        - yearsInvesting
+        - experienceEquities
+        - experienceBonds
+        - experienceFunds
+        - experienceDerivatives
+
+    SourceOfWealthInput:
+      type: object
+      properties:
+        sourceEmployment:
+          type: boolean
+        sourceBusinessOwnership:
+          type: boolean
+        sourceInheritance:
+          type: boolean
+        sourceInvestments:
+          type: boolean
+        sourceOther:
+          type: boolean
+        sourceOtherDescription:
+          type: string
+        wealthNarrative:
+          type: string
+      required:
+        - sourceEmployment
+        - sourceBusinessOwnership
+        - sourceInheritance
+        - sourceInvestments
+        - sourceOther
+
+    DeclarationsInput:
+      type: object
+      properties:
+        confirmedAccuracy:
+          type: boolean
+        acknowledgedRisk:
+          type: boolean
+        consentedToTerms:
+          type: boolean
+        consentedToDataProcessing:
+          type: boolean
+      required:
+        - confirmedAccuracy
+        - acknowledgedRisk
+        - consentedToTerms
+        - consentedToDataProcessing
+
+    OnboardingProfile:
+      type: object
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        status:
+          $ref: "#/components/schemas/OnboardingStatus"
+        currentStep:
+          type: integer
+        legalFirstName:
+          type: string
+        legalLastName:
+          type: string
+        dateOfBirth:
+          type: string
+        nationality:
+          type: string
+        residenceCountry:
+          type: string
+        taxResidencyCountry:
+          type: string
+        taxIdentificationNumber:
+          type: string
+        isUsPerson:
+          type: boolean
+        financialSituation:
+          type: object
+          additionalProperties: true
+        investmentObjectives:
+          type: object
+          additionalProperties: true
+        investmentExperience:
+          type: object
+          additionalProperties: true
+        sourceOfWealth:
+          type: object
+          additionalProperties: true
+        declarationConsent:
+          type: object
+          additionalProperties: true
+        submittedAt:
+          type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+        userEmail:
+          type: string
+        userFirstName:
+          type: string
+        userLastName:
+          type: string
+      required:
+        - id
+        - userId
+        - status
+        - currentStep
+        - createdAt
+        - updatedAt

@@ -3,12 +3,11 @@
  * Do not edit manually.
  * Api
  * Sentinel by Gen2 - Wealth Infrastructure Platform API
- * OpenAPI spec version: 0.2.0
+ * OpenAPI spec version: 0.3.0
  */
 import * as zod from "zod";
 
 /**
- * Returns server health status
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({
@@ -62,4 +61,203 @@ export const GetMeResponse = zod.object({
   role: zod.string(),
   firstName: zod.string(),
   lastName: zod.string(),
+});
+
+/**
+ * @summary Get current user's onboarding profile
+ */
+export const GetOnboardingResponse = zod.object({
+  id: zod.string(),
+  userId: zod.string(),
+  status: zod.enum([
+    "DRAFT",
+    "SUBMITTED",
+    "UNDER_REVIEW",
+    "APPROVED",
+    "REJECTED",
+  ]),
+  currentStep: zod.number(),
+  legalFirstName: zod.string().optional(),
+  legalLastName: zod.string().optional(),
+  dateOfBirth: zod.string().optional(),
+  nationality: zod.string().optional(),
+  residenceCountry: zod.string().optional(),
+  taxResidencyCountry: zod.string().optional(),
+  taxIdentificationNumber: zod.string().optional(),
+  isUsPerson: zod.boolean().optional(),
+  financialSituation: zod.record(zod.string(), zod.unknown()).optional(),
+  investmentObjectives: zod.record(zod.string(), zod.unknown()).optional(),
+  investmentExperience: zod.record(zod.string(), zod.unknown()).optional(),
+  sourceOfWealth: zod.record(zod.string(), zod.unknown()).optional(),
+  declarationConsent: zod.record(zod.string(), zod.unknown()).optional(),
+  submittedAt: zod.string().optional(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+  userEmail: zod.string().optional(),
+  userFirstName: zod.string().optional(),
+  userLastName: zod.string().optional(),
+});
+
+/**
+ * @summary Save personal information step
+ */
+export const SavePersonalInfoBody = zod.object({
+  legalFirstName: zod.string(),
+  legalLastName: zod.string(),
+  dateOfBirth: zod.string(),
+  nationality: zod.string(),
+  residenceCountry: zod.string(),
+});
+
+export const SavePersonalInfoResponse = zod.object({
+  status: zod.string(),
+  currentStep: zod.number(),
+  message: zod.string(),
+});
+
+/**
+ * @summary Save tax and residency step
+ */
+export const SaveTaxInfoBody = zod.object({
+  taxResidencyCountry: zod.string(),
+  taxIdentificationNumber: zod.string().optional(),
+  isUsPerson: zod.boolean(),
+});
+
+export const SaveTaxInfoResponse = zod.object({
+  status: zod.string(),
+  currentStep: zod.number(),
+  message: zod.string(),
+});
+
+/**
+ * @summary Save financial situation step
+ */
+export const SaveFinancialSituationBody = zod.object({
+  netWorthBand: zod.string(),
+  annualIncomeBand: zod.string(),
+  liquidAssetsBand: zod.string(),
+});
+
+export const SaveFinancialSituationResponse = zod.object({
+  status: zod.string(),
+  currentStep: zod.number(),
+  message: zod.string(),
+});
+
+/**
+ * @summary Save investment objectives step
+ */
+export const SaveInvestmentObjectivesBody = zod.object({
+  timeHorizon: zod.string(),
+  purposeOfInvesting: zod.string(),
+  riskToleranceSelfAssessment: zod.string().optional(),
+  primaryGoal: zod.string(),
+});
+
+export const SaveInvestmentObjectivesResponse = zod.object({
+  status: zod.string(),
+  currentStep: zod.number(),
+  message: zod.string(),
+});
+
+/**
+ * @summary Save investment experience step
+ */
+export const SaveInvestmentExperienceBody = zod.object({
+  yearsInvesting: zod.string(),
+  experienceEquities: zod.string(),
+  experienceBonds: zod.string(),
+  experienceFunds: zod.string(),
+  experienceDerivatives: zod.string(),
+  totalPortfolioSize: zod.string().optional(),
+});
+
+export const SaveInvestmentExperienceResponse = zod.object({
+  status: zod.string(),
+  currentStep: zod.number(),
+  message: zod.string(),
+});
+
+/**
+ * @summary Save source of wealth step
+ */
+export const SaveSourceOfWealthBody = zod.object({
+  sourceEmployment: zod.boolean(),
+  sourceBusinessOwnership: zod.boolean(),
+  sourceInheritance: zod.boolean(),
+  sourceInvestments: zod.boolean(),
+  sourceOther: zod.boolean(),
+  sourceOtherDescription: zod.string().optional(),
+  wealthNarrative: zod.string().optional(),
+});
+
+export const SaveSourceOfWealthResponse = zod.object({
+  status: zod.string(),
+  currentStep: zod.number(),
+  message: zod.string(),
+});
+
+/**
+ * @summary Save declarations and consent step
+ */
+export const SaveDeclarationsBody = zod.object({
+  confirmedAccuracy: zod.boolean(),
+  acknowledgedRisk: zod.boolean(),
+  consentedToTerms: zod.boolean(),
+  consentedToDataProcessing: zod.boolean(),
+});
+
+export const SaveDeclarationsResponse = zod.object({
+  status: zod.string(),
+  currentStep: zod.number(),
+  message: zod.string(),
+});
+
+/**
+ * @summary Submit completed onboarding
+ */
+export const SubmitOnboardingResponse = zod.object({
+  status: zod.string(),
+  currentStep: zod.number(),
+  message: zod.string(),
+});
+
+/**
+ * @summary List all onboarding profiles (admin only)
+ */
+export const AdminListOnboardingResponse = zod.object({
+  profiles: zod.array(
+    zod.object({
+      id: zod.string(),
+      userId: zod.string(),
+      status: zod.enum([
+        "DRAFT",
+        "SUBMITTED",
+        "UNDER_REVIEW",
+        "APPROVED",
+        "REJECTED",
+      ]),
+      currentStep: zod.number(),
+      legalFirstName: zod.string().optional(),
+      legalLastName: zod.string().optional(),
+      dateOfBirth: zod.string().optional(),
+      nationality: zod.string().optional(),
+      residenceCountry: zod.string().optional(),
+      taxResidencyCountry: zod.string().optional(),
+      taxIdentificationNumber: zod.string().optional(),
+      isUsPerson: zod.boolean().optional(),
+      financialSituation: zod.record(zod.string(), zod.unknown()).optional(),
+      investmentObjectives: zod.record(zod.string(), zod.unknown()).optional(),
+      investmentExperience: zod.record(zod.string(), zod.unknown()).optional(),
+      sourceOfWealth: zod.record(zod.string(), zod.unknown()).optional(),
+      declarationConsent: zod.record(zod.string(), zod.unknown()).optional(),
+      submittedAt: zod.string().optional(),
+      createdAt: zod.string(),
+      updatedAt: zod.string(),
+      userEmail: zod.string().optional(),
+      userFirstName: zod.string().optional(),
+      userLastName: zod.string().optional(),
+    }),
+  ),
 });

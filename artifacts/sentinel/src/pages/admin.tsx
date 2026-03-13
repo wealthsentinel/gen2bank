@@ -68,12 +68,23 @@ function AdminShell() {
           </div>
         </div>
 
-        {/* Sprint 2 notice */}
-        <div className="mt-8 rounded-lg border border-border/30 bg-secondary/10 px-5 py-4">
-          <p className="text-sm font-medium text-foreground">Sprint 2 — Admin shell</p>
-          <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
-            Role-based access control is active. User management, audit log viewer, and compliance tooling will be built in subsequent sprints.
-          </p>
+        {/* Admin navigation */}
+        <div className="mt-8 grid gap-3 sm:grid-cols-2">
+          <Link
+            href="/admin/onboarding"
+            className="block rounded-lg border border-border/50 bg-card p-5 hover:border-border/80 transition-colors"
+          >
+            <p className="text-sm font-semibold text-foreground">Onboarding applications</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              View and manage investor account applications and their compliance status.
+            </p>
+          </Link>
+          <div className="rounded-lg border border-border/30 bg-card/50 p-5 opacity-50 cursor-not-allowed">
+            <p className="text-sm font-semibold text-foreground">Audit log</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Review platform audit events and security activity. Available in a future sprint.
+            </p>
+          </div>
         </div>
 
         <div className="mt-6">
