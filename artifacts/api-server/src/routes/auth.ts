@@ -57,9 +57,8 @@ router.post(
       .limit(1);
 
     if (existing.length > 0) {
-      // Return the same generic error — do not reveal email existence
-      writeAuditLog("SIGN_UP_SUCCESS", {
-        metadata: { note: "duplicate_email_attempt", email },
+      writeAuditLog("SIGN_UP_DUPLICATE_EMAIL", {
+        metadata: { email },
         req,
       });
       res.status(409).json({
@@ -69,36 +68,37 @@ router.post(
       return;
     }
 
-    // 4. Create user + profile in a transaction
-    const newUsers = await db
-      .insert(usersTable)
-      .values({
-        email: email.toLowerCase(),
-        passwordHash,
-        role: "CLIENT",
-        isActive: true,
-      })
-      .returning({ id: usersTable.id, email: usersTable.email, role: usersTable.role });
+    const newUser = await db.transaction(async (tx) => {
+      const newUsers = await tx
+        .insert(usersTable)
+        .values({
+          email: email.toLowerCase(),
+          passwordHash,
+          role: "CLIENT",
+          isActive: true,
+        })
+        .returning({ id: usersTable.id, email: usersTable.email, role: usersTable.role });
 
-    const newUser = newUsers[0];
+      const created = newUsers[0];
+      if (!created) return null;
+
+      await tx.insert(profilesTable).values({
+        userId: created.id,
+        firstName,
+        lastName,
+      });
+
+      return created;
+    });
+
     if (!newUser) {
       res.status(500).json({ error: "Unable to create account." });
       return;
     }
 
-    // Create a minimal profile record
-    await db.insert(profilesTable).values({
-      userId: newUser.id,
-      firstName,
-      lastName,
-    });
-
-    // 5. Create session immediately
     const token = await createSession(newUser.id, {
       userAgent: req.headers["user-agent"],
-      ipAddress:
-        (req.headers["x-forwarded-for"] as string) ||
-        req.socket?.remoteAddress,
+      ipAddress: req.ip,
     });
 
     writeAuditLog("SIGN_UP_SUCCESS", {
@@ -160,7 +160,6 @@ router.post(
       return;
     }
 
-    // 4. Check account lock
     if (user.lockedUntil && user.lockedUntil > new Date()) {
       writeAuditLog("SIGN_IN_FAILURE", {
         actorUserId: user.id,
@@ -173,7 +172,16 @@ router.post(
       return;
     }
 
-    // 5. Verify password
+    if (!user.isActive) {
+      writeAuditLog("SIGN_IN_FAILURE", {
+        actorUserId: user.id,
+        req,
+        metadata: { reason: "account_inactive" },
+      });
+      res.status(401).json({ error: "Invalid credentials." });
+      return;
+    }
+
     const passwordValid = await verifyPassword(password, user.passwordHash);
 
     if (!passwordValid) {
@@ -209,17 +217,6 @@ router.post(
       return;
     }
 
-    // 6. Check account active state
-    if (!user.isActive) {
-      writeAuditLog("SIGN_IN_FAILURE", {
-        actorUserId: user.id,
-        req,
-        metadata: { reason: "account_inactive" },
-      });
-      res.status(401).json({ error: "Invalid credentials." });
-      return;
-    }
-
     // 7. Reset failure count and record login
     await db
       .update(usersTable)
@@ -239,12 +236,9 @@ router.post(
       .limit(1);
     const profile = profiles[0];
 
-    // 9. Create session
     const token = await createSession(user.id, {
       userAgent: req.headers["user-agent"],
-      ipAddress:
-        (req.headers["x-forwarded-for"] as string) ||
-        req.socket?.remoteAddress,
+      ipAddress: req.ip,
     });
 
     writeAuditLog("SIGN_IN_SUCCESS", {

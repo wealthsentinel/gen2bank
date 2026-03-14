@@ -1,4 +1,4 @@
-import { randomBytes } from "crypto";
+import { randomBytes, createHash } from "crypto";
 import { db } from "@workspace/db";
 import { sessionsTable, usersTable } from "@workspace/db/schema";
 import { eq, and } from "drizzle-orm";
@@ -16,8 +16,11 @@ export interface SessionUser {
 }
 
 function generateSessionToken(): string {
-  // 32 bytes = 256 bits of entropy — opaque, unguessable
   return randomBytes(32).toString("hex");
+}
+
+function hashToken(token: string): string {
+  return createHash("sha256").update(token).digest("hex");
 }
 
 export async function createSession(
@@ -29,7 +32,7 @@ export async function createSession(
 
   await db.insert(sessionsTable).values({
     userId,
-    token,
+    token: hashToken(token),
     userAgent: meta.userAgent ?? null,
     ipAddress: meta.ipAddress ?? null,
     expiresAt,
@@ -57,7 +60,7 @@ export async function resolveSession(token: string): Promise<SessionUser | null>
     .innerJoin(usersTable, eq(sessionsTable.userId, usersTable.id))
     .where(
       and(
-        eq(sessionsTable.token, token),
+        eq(sessionsTable.token, hashToken(token)),
         eq(sessionsTable.isActive, true),
         eq(usersTable.isActive, true)
       )
@@ -73,10 +76,9 @@ export async function resolveSession(token: string): Promise<SessionUser | null>
     return null;
   }
 
-  // Refresh lastSeenAt without awaiting — fire and forget for performance
   db.update(sessionsTable)
     .set({ lastSeenAt: now })
-    .where(eq(sessionsTable.token, token))
+    .where(eq(sessionsTable.token, hashToken(token)))
     .catch(() => {});
 
   return {
@@ -92,7 +94,7 @@ export async function invalidateSession(token: string): Promise<void> {
   await db
     .update(sessionsTable)
     .set({ isActive: false })
-    .where(eq(sessionsTable.token, token));
+    .where(eq(sessionsTable.token, hashToken(token)));
 }
 
 export async function invalidateAllUserSessions(userId: string): Promise<void> {

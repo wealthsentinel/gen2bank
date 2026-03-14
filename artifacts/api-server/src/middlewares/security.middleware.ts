@@ -32,8 +32,6 @@ export function applySecurityHeaders(app: Express): void {
       referrerPolicy: { policy: "strict-origin-when-cross-origin" },
       // X-DNS-Prefetch-Control
       dnsPrefetchControl: { allow: false },
-      // Permissions-Policy (via featurePolicy in older helmet versions)
-      // Helmet 7+ supports permissionsPolicy directly
       permittedCrossDomainPolicies: false,
       // HSTS — only in production over HTTPS
       hsts: isProduction
@@ -41,6 +39,14 @@ export function applySecurityHeaders(app: Express): void {
         : false,
     })
   );
+
+  app.use((_req, res, next) => {
+    res.setHeader(
+      "Permissions-Policy",
+      "camera=(), microphone=(), geolocation=()"
+    );
+    next();
+  });
 }
 
 /**
@@ -64,10 +70,26 @@ export const authRateLimiter = rateLimit({
  * Layered on top of authRateLimiter for the login route.
  */
 export const loginRateLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  limit: 5,                   // Max 5 login attempts per window per IP
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
   standardHeaders: "draft-7",
   legacyHeaders: false,
   message: { error: "Too many login attempts. Please try again later." },
-  skipSuccessfulRequests: true, // Only count failures
+  skipSuccessfulRequests: true,
+});
+
+export const generalRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 200,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { error: "Too many requests. Please try again later." },
+});
+
+export const adminRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { error: "Too many requests. Please try again later." },
 });

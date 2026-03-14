@@ -2,13 +2,14 @@ import { Router } from "express";
 import { db } from "@workspace/db";
 import { onboardingProfilesTable } from "@workspace/db/schema";
 import { requireAuth, requireRole } from "../middlewares/auth.middleware";
+import { writeAuditLog } from "../lib/audit";
 import { desc } from "drizzle-orm";
 
 const router = Router();
 
 // ─── GET /admin/onboarding ───────────────────────────────────────────────────
 
-router.get("/onboarding", requireAuth, requireRole("ADMIN"), async (_req, res) => {
+router.get("/onboarding", requireAuth, requireRole("ADMIN"), async (req, res) => {
   const profiles = await db.query.onboardingProfilesTable.findMany({
     orderBy: [desc(onboardingProfilesTable.createdAt)],
     with: {
@@ -47,6 +48,12 @@ router.get("/onboarding", requireAuth, requireRole("ADMIN"), async (_req, res) =
     sourceOfWealth: p.sourceOfWealth ?? null,
     declarationConsent: p.declarationConsent ?? null,
   }));
+
+  writeAuditLog("ADMIN_ACTION", {
+    actorUserId: req.sessionUser!.id,
+    req,
+    metadata: { route: "GET /admin/onboarding", recordCount: response.length },
+  });
 
   res.json({ profiles: response });
 });

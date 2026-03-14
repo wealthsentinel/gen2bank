@@ -82,11 +82,11 @@ router.get("/me", requireAuth, async (req, res) => {
 // ─── PUT /onboarding/personal ────────────────────────────────────────────────
 
 const personalSchema = z.object({
-  legalFirstName: z.string().min(1, "First name is required"),
-  legalLastName: z.string().min(1, "Last name is required"),
+  legalFirstName: z.string().min(1, "First name is required").max(100),
+  legalLastName: z.string().min(1, "Last name is required").max(100),
   dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be YYYY-MM-DD"),
-  nationality: z.string().min(1, "Nationality is required"),
-  residenceCountry: z.string().min(1, "Country of residence is required"),
+  nationality: z.string().min(1, "Nationality is required").max(100),
+  residenceCountry: z.string().min(1, "Country of residence is required").max(100),
 });
 
 router.put("/personal", requireAuth, async (req, res) => {
@@ -125,7 +125,7 @@ router.put("/personal", requireAuth, async (req, res) => {
 // ─── PUT /onboarding/tax ─────────────────────────────────────────────────────
 
 const taxSchema = z.object({
-  taxResidencyCountry: z.string().min(1, "Tax residency country is required"),
+  taxResidencyCountry: z.string().min(1, "Tax residency country is required").max(100),
   taxIdentificationNumber: z.string().optional(),
   isUsPerson: z.boolean(),
 });
@@ -238,9 +238,9 @@ const objectivesSchema = z.object({
     "5_TO_10_YEARS",
     "OVER_10_YEARS",
   ]),
-  primaryGoal: z.string().min(1, "Primary goal is required"),
-  purposeOfInvesting: z.string().min(1, "Purpose of investing is required"),
-  riskToleranceSelfAssessment: z.string().optional(),
+  primaryGoal: z.string().min(1, "Primary goal is required").max(100),
+  purposeOfInvesting: z.string().min(1, "Purpose of investing is required").max(100),
+  riskToleranceSelfAssessment: z.string().max(2000).optional(),
 });
 
 router.put("/objectives", requireAuth, async (req, res) => {
@@ -352,8 +352,8 @@ const sourceOfWealthSchema = z
     sourceInheritance: z.boolean(),
     sourceInvestments: z.boolean(),
     sourceOther: z.boolean(),
-    sourceOtherDescription: z.string().optional(),
-    wealthNarrative: z.string().optional(),
+    sourceOtherDescription: z.string().max(100).optional(),
+    wealthNarrative: z.string().max(2000).optional(),
   })
   .refine(
     (d) =>

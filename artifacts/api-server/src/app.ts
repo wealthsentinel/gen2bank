@@ -7,16 +7,32 @@ import { attachSession } from "./middlewares/auth.middleware.js";
 
 const app: Express = express();
 
+app.set("trust proxy", 1);
+
 // ─── Security Headers ──────────────────────────────────────────────────────
 // Applied first, before all other middleware
 applySecurityHeaders(app);
 
 // ─── CORS ──────────────────────────────────────────────────────────────────
-// Allow the frontend origin. In production this should be locked to the
-// specific domain. Credentials: true is required for cookie-based sessions.
-const allowedOrigins = process.env.ALLOWED_ORIGINS
-  ? process.env.ALLOWED_ORIGINS.split(",")
-  : [/localhost/, /replit\.app/, /replit\.dev/];
+// Strict allow-list from ALLOWED_ORIGINS (comma-separated) or FRONTEND_URL fallback.
+const isProduction = process.env.NODE_ENV === "production";
+
+function resolveAllowedOrigins(): string[] {
+  if (process.env.ALLOWED_ORIGINS) {
+    return process.env.ALLOWED_ORIGINS.split(",").map((o) => o.trim()).filter(Boolean);
+  }
+  if (process.env.FRONTEND_URL) {
+    return [process.env.FRONTEND_URL.trim()];
+  }
+  if (isProduction) {
+    throw new Error(
+      "ALLOWED_ORIGINS or FRONTEND_URL must be set in production."
+    );
+  }
+  return [`http://localhost:${process.env.PORT ?? 3000}`, "http://localhost:5173"];
+}
+
+const allowedOrigins: string[] = resolveAllowedOrigins();
 
 app.use(
   cors({

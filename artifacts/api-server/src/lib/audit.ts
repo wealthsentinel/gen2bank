@@ -4,6 +4,7 @@ import type { Request } from "express";
 
 export type AuditEvent =
   | "SIGN_UP_SUCCESS"
+  | "SIGN_UP_DUPLICATE_EMAIL"
   | "SIGN_IN_SUCCESS"
   | "SIGN_IN_FAILURE"
   | "SIGN_OUT"
@@ -37,11 +38,7 @@ export function writeAuditLog(event: AuditEvent, ctx: AuditContext = {}): void {
     resourceType: ctx.resourceType ?? null,
     resourceId: ctx.resourceId ?? null,
     metadata: ctx.metadata ? ctx.metadata : null,
-    ipAddress: ctx.req
-      ? ((ctx.req.headers["x-forwarded-for"] as string) ||
-          ctx.req.socket?.remoteAddress ||
-          null)
-      : null,
+    ipAddress: ctx.req?.ip ?? null,
     userAgent: ctx.req?.headers?.["user-agent"] ?? null,
   };
 
