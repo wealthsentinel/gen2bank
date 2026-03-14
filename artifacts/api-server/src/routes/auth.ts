@@ -14,8 +14,9 @@ import { registerSchema, loginSchema } from "../lib/validation.js";
 import { requireAuth } from "../middlewares/auth.middleware.js";
 import { authRateLimiter, loginRateLimiter } from "../middlewares/security.middleware.js";
 
+import { isProduction } from "../lib/config.js";
+
 const router: IRouter = Router();
-const isProduction = process.env.NODE_ENV === "production";
 
 // Maximum failed login attempts before temporary lockout
 const MAX_FAILED_ATTEMPTS = 5;

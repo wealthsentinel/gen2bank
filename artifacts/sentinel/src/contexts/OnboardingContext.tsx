@@ -101,8 +101,8 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
       const json = await apiFetch("/onboarding/me");
       setData(json);
       setActiveStep(json.currentStep ?? 1);
-    } catch (e: any) {
-      setError(e.message);
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : "An error occurred.");
     } finally {
       setIsLoading(false);
     }
@@ -124,8 +124,8 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
         setActiveStep(result.currentStep);
         await refresh();
         return true;
-      } catch (e: any) {
-        setError(e.message);
+      } catch (e: unknown) {
+        setError(e instanceof Error ? e.message : "An error occurred.");
         return false;
       } finally {
         setIsSaving(false);
@@ -141,8 +141,8 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
       await apiFetch("/onboarding/submit", { method: "POST" });
       await refresh();
       return true;
-    } catch (e: any) {
-      setError(e.message);
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : "An error occurred.");
       return false;
     } finally {
       setIsSaving(false);

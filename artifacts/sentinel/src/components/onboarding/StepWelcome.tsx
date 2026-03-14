@@ -1,4 +1,5 @@
 import { ShieldCheck, Clock, FileText, Eye } from "lucide-react";
+import { StepHeader } from "./StepHeader";
 import { StepNav } from "./StepNav";
 
 interface Props {
@@ -31,19 +32,16 @@ const pillars = [
 export function StepWelcome({ onNext }: Props) {
   return (
     <div className="space-y-8">
-      <div>
-        <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground/60 mb-3">
-          Account application
-        </p>
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-          Before we begin
-        </h1>
-        <p className="mt-3 text-sm text-muted-foreground leading-relaxed max-w-lg">
-          To ensure the platform is appropriate for your circumstances, we will ask a number of
-          questions about your financial situation, investment experience, and objectives. Please
-          answer as accurately as possible.
-        </p>
-      </div>
+      <StepHeader
+        stepNumber={1}
+        totalSteps={9}
+        label="Account application"
+        heading="Before we begin"
+        description="To ensure the platform is appropriate for your circumstances, we will ask a number of questions about your financial situation, investment experience, and objectives. Please answer as accurately as possible."
+        headingAs="h1"
+        headingClassName="text-2xl font-semibold tracking-tight text-foreground"
+        descriptionClassName="mt-3 text-sm text-muted-foreground leading-relaxed max-w-lg"
+      />
 
       <div className="grid gap-4 sm:grid-cols-2">
         {pillars.map((p) => (

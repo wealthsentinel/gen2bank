@@ -1,27 +1,14 @@
 import { useState } from "react";
 import { FormSection, FormField, FormInput, FormSelect } from "./FormSection";
+import { StepHeader } from "./StepHeader";
 import { StepNav } from "./StepNav";
 import { useOnboarding } from "@/contexts/OnboardingContext";
+import { COUNTRIES } from "@/lib/constants";
 
 interface Props {
   onBack: () => void;
   onNext: () => void;
 }
-
-const COUNTRIES = [
-  "United Kingdom",
-  "United States",
-  "Australia",
-  "Canada",
-  "France",
-  "Germany",
-  "Ireland",
-  "Netherlands",
-  "Singapore",
-  "Switzerland",
-  "United Arab Emirates",
-  "Other",
-];
 
 const NATIONALITIES = [
   "British",
@@ -84,16 +71,12 @@ export function StepPersonal({ onBack, onNext }: Props) {
 
   return (
     <div className="space-y-8">
-      <div>
-        <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground/60 mb-3">
-          Step 2 of 9
-        </p>
-        <h2 className="text-xl font-semibold tracking-tight">Personal information</h2>
-        <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-          Please provide your legal name and personal details exactly as they appear on your
-          official identification documents.
-        </p>
-      </div>
+      <StepHeader
+        stepNumber={2}
+        totalSteps={9}
+        heading="Personal information"
+        description="Please provide your legal name and personal details exactly as they appear on your official identification documents."
+      />
 
       <FormSection title="Legal name">
         <div className="grid grid-cols-2 gap-4">

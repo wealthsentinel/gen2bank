@@ -37,7 +37,7 @@ export function FormField({ label, hint, error, required, children }: FieldProps
       </label>
       {children}
       {hint && !error && <p className="text-[11px] text-muted-foreground">{hint}</p>}
-      {error && <p className="text-[11px] text-red-400">{error}</p>}
+      {error && <p className="text-[11px] text-destructive">{error}</p>}
     </div>
   );
 }
@@ -50,7 +50,7 @@ export function FormSelect({ error, className, ...props }: SelectProps) {
   return (
     <select
       className={`w-full rounded-md border ${
-        error ? "border-red-500/50" : "border-border/50"
+        error ? "border-destructive/50" : "border-border/50"
       } bg-secondary/20 px-3 py-2 text-sm text-foreground focus:border-foreground/50 focus:outline-none focus:ring-1 focus:ring-foreground/20 appearance-none ${className ?? ""}`}
       {...props}
     />
@@ -65,7 +65,7 @@ export function FormInput({ error, className, ...props }: InputProps) {
   return (
     <input
       className={`w-full rounded-md border ${
-        error ? "border-red-500/50" : "border-border/50"
+        error ? "border-destructive/50" : "border-border/50"
       } bg-secondary/20 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:border-foreground/50 focus:outline-none focus:ring-1 focus:ring-foreground/20 ${className ?? ""}`}
       {...props}
     />
@@ -81,7 +81,7 @@ export function FormTextarea({ error, className, ...props }: TextareaProps) {
     <textarea
       rows={3}
       className={`w-full rounded-md border ${
-        error ? "border-red-500/50" : "border-border/50"
+        error ? "border-destructive/50" : "border-border/50"
       } bg-secondary/20 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:border-foreground/50 focus:outline-none focus:ring-1 focus:ring-foreground/20 resize-none ${className ?? ""}`}
       {...props}
     />
@@ -98,7 +98,7 @@ interface CheckboxProps {
 
 export function DeclarationCheckbox({ label, description, checked, onChange, error }: CheckboxProps) {
   return (
-    <div className={`rounded-lg border p-4 ${error ? "border-red-500/30" : "border-border/40"} bg-secondary/10`}>
+    <div className={`rounded-lg border p-4 ${error ? "border-destructive/30" : "border-border/40"} bg-secondary/10`}>
       <label className="flex items-start gap-3 cursor-pointer">
         <div className="relative mt-0.5 flex-shrink-0">
           <input
@@ -132,7 +132,7 @@ export function DeclarationCheckbox({ label, description, checked, onChange, err
           )}
         </div>
       </label>
-      {error && <p className="mt-2 ml-7 text-[11px] text-red-400">{error}</p>}
+      {error && <p className="mt-2 ml-7 text-[11px] text-destructive">{error}</p>}
     </div>
   );
 }

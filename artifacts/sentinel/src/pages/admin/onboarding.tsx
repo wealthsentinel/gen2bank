@@ -21,15 +21,16 @@ interface OnboardingProfile {
 
 const STATUS_CONFIG: Record<string, { label: string; color: string }> = {
   DRAFT: { label: "In progress", color: "text-muted-foreground border-border/40" },
-  SUBMITTED: { label: "Submitted", color: "text-blue-400 border-blue-500/30 bg-blue-500/5" },
-  UNDER_REVIEW: { label: "Under review", color: "text-yellow-400 border-yellow-500/30 bg-yellow-500/5" },
-  APPROVED: { label: "Approved", color: "text-green-400 border-green-500/30 bg-green-500/5" },
-  REJECTED: { label: "Rejected", color: "text-red-400 border-red-500/30 bg-red-500/5" },
+  SUBMITTED: { label: "Submitted", color: "text-primary border-primary/30 bg-primary/5" },
+  UNDER_REVIEW: { label: "Under review", color: "text-warning border-warning/30 bg-warning/5" },
+  APPROVED: { label: "Approved", color: "text-success border-success/30 bg-success/5" },
+  REJECTED: { label: "Rejected", color: "text-destructive border-destructive/30 bg-destructive/5" },
 };
 
-function statusConfig(status: string) {
-  return STATUS_CONFIG[status] ?? { label: status, color: "text-muted-foreground border-border/40" };
-}
+const defaultStatus = (status: string) => ({ label: status, color: "text-muted-foreground border-border/40" });
+
+const formatDate = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
 function AdminOnboardingShell() {
   const { logout } = useAuth();
@@ -125,7 +126,7 @@ function AdminOnboardingShell() {
             Loading applications…
           </div>
         ) : error ? (
-          <div className="rounded-lg border border-red-500/20 bg-red-500/5 p-6 text-sm text-red-400">
+          <div className="rounded-lg border border-destructive/20 bg-destructive/5 p-6 text-sm text-destructive">
             {error}
           </div>
         ) : profiles.length === 0 ? (
@@ -164,7 +165,7 @@ function AdminOnboardingShell() {
                 </thead>
                 <tbody className="divide-y divide-border/20">
                   {profiles.map((p) => {
-                    const cfg = statusConfig(p.status);
+                    const cfg = STATUS_CONFIG[p.status] ?? defaultStatus(p.status);
                     const legalName =
                       p.legalFirstName || p.legalLastName
                         ? `${p.legalFirstName ?? ""} ${p.legalLastName ?? ""}`.trim()
@@ -204,20 +205,10 @@ function AdminOnboardingShell() {
                           </div>
                         </td>
                         <td className="px-5 py-4 text-xs text-muted-foreground">
-                          {p.submittedAt
-                            ? new Date(p.submittedAt).toLocaleDateString("en-GB", {
-                                day: "numeric",
-                                month: "short",
-                                year: "numeric",
-                              })
-                            : "—"}
+                          {p.submittedAt ? formatDate(p.submittedAt) : "—"}
                         </td>
                         <td className="px-5 py-4 text-xs text-muted-foreground">
-                          {new Date(p.createdAt).toLocaleDateString("en-GB", {
-                            day: "numeric",
-                            month: "short",
-                            year: "numeric",
-                          })}
+                          {formatDate(p.createdAt)}
                         </td>
                       </tr>
                     );

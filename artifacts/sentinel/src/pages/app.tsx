@@ -1,10 +1,9 @@
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { Hexagon, LogOut, User, ArrowRight, ClipboardList } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { RoleBadge } from "@/components/auth/RoleBadge";
 import { displayName } from "@/lib/auth";
-import { useLocation } from "wouter";
 import { useEffect, useState } from "react";
 
 interface OnboardingStatus {

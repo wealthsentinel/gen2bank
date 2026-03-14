@@ -1,4 +1,5 @@
 import { CheckCircle2, Edit2 } from "lucide-react";
+import { StepHeader } from "./StepHeader";
 import { StepNav } from "./StepNav";
 import { useOnboarding } from "@/contexts/OnboardingContext";
 import { useState } from "react";
@@ -144,16 +145,12 @@ export function StepReview({ onBack, onGoTo }: Props) {
 
   return (
     <div className="space-y-8">
-      <div>
-        <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground/60 mb-3">
-          Step 9 of 9
-        </p>
-        <h2 className="text-xl font-semibold tracking-tight">Review your application</h2>
-        <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-          Please review the information below before submitting. Use the edit links to amend any
-          section. Once submitted, your application will be reviewed by our compliance team.
-        </p>
-      </div>
+      <StepHeader
+        stepNumber={9}
+        totalSteps={9}
+        heading="Review your application"
+        description="Please review the information below before submitting. Use the edit links to amend any section. Once submitted, your application will be reviewed by our compliance team."
+      />
 
       <div className="space-y-4">
         <ReviewSection
@@ -242,7 +239,7 @@ export function StepReview({ onBack, onGoTo }: Props) {
       </div>
 
       {submitError && (
-        <p className="text-sm text-red-400 rounded-lg border border-red-500/20 bg-red-500/5 px-4 py-3">
+        <p className="text-sm text-destructive rounded-lg border border-destructive/20 bg-destructive/5 px-4 py-3">
           {submitError}
         </p>
       )}

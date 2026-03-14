@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { FormSection, FormField, FormSelect, FormTextarea } from "./FormSection";
+import { StepHeader } from "./StepHeader";
 import { StepNav } from "./StepNav";
 import { useOnboarding } from "@/contexts/OnboardingContext";
 
@@ -66,16 +67,12 @@ export function StepObjectives({ onBack, onNext }: Props) {
 
   return (
     <div className="space-y-8">
-      <div>
-        <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground/60 mb-3">
-          Step 5 of 9
-        </p>
-        <h2 className="text-xl font-semibold tracking-tight">Investment objectives</h2>
-        <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-          Understanding your investment goals and time horizon allows us to assess whether the
-          platform and its products are suitable for your objectives.
-        </p>
-      </div>
+      <StepHeader
+        stepNumber={5}
+        totalSteps={9}
+        heading="Investment objectives"
+        description="Understanding your investment goals and time horizon allows us to assess whether the platform and its products are suitable for your objectives."
+      />
 
       <FormSection title="Time horizon">
         <FormField

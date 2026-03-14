@@ -1,27 +1,14 @@
 import { useState } from "react";
 import { FormSection, FormField, FormInput, FormSelect, DeclarationCheckbox } from "./FormSection";
+import { StepHeader } from "./StepHeader";
 import { StepNav } from "./StepNav";
 import { useOnboarding } from "@/contexts/OnboardingContext";
+import { COUNTRIES } from "@/lib/constants";
 
 interface Props {
   onBack: () => void;
   onNext: () => void;
 }
-
-const COUNTRIES = [
-  "United Kingdom",
-  "United States",
-  "Australia",
-  "Canada",
-  "France",
-  "Germany",
-  "Ireland",
-  "Netherlands",
-  "Singapore",
-  "Switzerland",
-  "United Arab Emirates",
-  "Other",
-];
 
 export function StepTax({ onBack, onNext }: Props) {
   const { data, saveStep, isSaving } = useOnboarding();
@@ -60,16 +47,12 @@ export function StepTax({ onBack, onNext }: Props) {
 
   return (
     <div className="space-y-8">
-      <div>
-        <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground/60 mb-3">
-          Step 3 of 9
-        </p>
-        <h2 className="text-xl font-semibold tracking-tight">Residency & tax status</h2>
-        <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-          We are required to collect tax residency information in accordance with international
-          reporting standards, including the Common Reporting Standard (CRS).
-        </p>
-      </div>
+      <StepHeader
+        stepNumber={3}
+        totalSteps={9}
+        heading="Residency & tax status"
+        description="We are required to collect tax residency information in accordance with international reporting standards, including the Common Reporting Standard (CRS)."
+      />
 
       <FormSection
         title="Tax residency"

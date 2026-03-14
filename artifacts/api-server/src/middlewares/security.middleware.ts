@@ -1,8 +1,7 @@
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import { type Express } from "express";
-
-const isProduction = process.env.NODE_ENV === "production";
+import { isProduction } from "../lib/config.js";
 
 /**
  * Apply institutional-grade security headers via Helmet.

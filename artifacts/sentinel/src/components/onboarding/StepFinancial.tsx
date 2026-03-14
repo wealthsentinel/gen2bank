@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { FormSection, FormField, FormSelect } from "./FormSection";
+import { StepHeader } from "./StepHeader";
 import { StepNav } from "./StepNav";
 import { useOnboarding } from "@/contexts/OnboardingContext";
 
@@ -68,16 +69,12 @@ export function StepFinancial({ onBack, onNext }: Props) {
 
   return (
     <div className="space-y-8">
-      <div>
-        <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground/60 mb-3">
-          Step 4 of 9
-        </p>
-        <h2 className="text-xl font-semibold tracking-tight">Financial situation</h2>
-        <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-          This information helps us understand whether investment products available on the platform
-          are appropriate for your financial circumstances. All ranges are approximate.
-        </p>
-      </div>
+      <StepHeader
+        stepNumber={4}
+        totalSteps={9}
+        heading="Financial situation"
+        description="This information helps us understand whether investment products available on the platform are appropriate for your financial circumstances. All ranges are approximate."
+      />
 
       <div className="rounded-lg border border-border/30 bg-secondary/10 px-4 py-3">
         <p className="text-xs text-muted-foreground leading-relaxed">

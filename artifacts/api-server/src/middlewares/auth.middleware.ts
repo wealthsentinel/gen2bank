@@ -56,7 +56,7 @@ export function requireAuth(
 
 type AllowedRole = "SUPER_ADMIN" | "ADMIN" | "ADVISER" | "CLIENT" | "READ_ONLY";
 
-const ROLE_HIERARCHY: Record<AllowedRole, number> = {
+const ROLE_LEVELS: Record<AllowedRole, number> = {
   READ_ONLY: 0,
   CLIENT: 1,
   ADVISER: 2,
@@ -76,9 +76,9 @@ export function requireRole(...allowedRoles: AllowedRole[]) {
       return;
     }
 
-    const userLevel = ROLE_HIERARCHY[user.role as AllowedRole] ?? -1;
+    const userLevel = ROLE_LEVELS[user.role as AllowedRole] ?? -1;
     const hasAccess = allowedRoles.some(
-      (role) => userLevel >= ROLE_HIERARCHY[role]
+      (role) => userLevel >= ROLE_LEVELS[role]
     );
 
     if (!hasAccess) {

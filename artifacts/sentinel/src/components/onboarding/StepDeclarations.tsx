@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { DeclarationCheckbox } from "./FormSection";
+import { StepHeader } from "./StepHeader";
 import { StepNav } from "./StepNav";
 import { useOnboarding } from "@/contexts/OnboardingContext";
 
@@ -73,16 +74,12 @@ export function StepDeclarations({ onBack, onNext }: Props) {
 
   return (
     <div className="space-y-8">
-      <div>
-        <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground/60 mb-3">
-          Step 8 of 9
-        </p>
-        <h2 className="text-xl font-semibold tracking-tight">Declarations & consent</h2>
-        <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-          Before proceeding to review your application, please read and confirm each of the
-          following declarations. All confirmations are required.
-        </p>
-      </div>
+      <StepHeader
+        stepNumber={8}
+        totalSteps={9}
+        heading="Declarations & consent"
+        description="Before proceeding to review your application, please read and confirm each of the following declarations. All confirmations are required."
+      />
 
       <div className="space-y-3">
         {DECLARATIONS.map((d) => (
