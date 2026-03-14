@@ -1,0 +1,288 @@
+You are a senior regulated-platform architect, suitability systems designer, and full-stack TypeScript engineer.
+
+Continue this project with SPRINT 4 only.
+
+Project naming:
+- HoldCo: Gen2 Holdings
+- Platform brand: Sentinel
+- Customer-facing label: Sentinel by Gen2
+
+CONTEXT
+This is a UK wealth infrastructure platform prototype.
+It must be compliance-conscious, explainable, auditable, and institutionally designed.
+
+Sprint 3 created the investor onboarding flow.
+Sprint 4 must convert onboarding data into deterministic risk profiling and appropriateness logic.
+
+Do not build portfolio proposals yet.
+Do not start Sprint 5.
+
+--------------------------------
+SPRINT 4 GOAL
+--------------------------------
+
+Build an explainable, rules-based:
+
+1. risk profiling engine
+2. appropriateness assessment engine
+3. suitability band output
+4. internal review interface
+5. downloadable summary architecture
+
+This must not be a black box.
+Every classification must be explainable.
+
+--------------------------------
+CORE PRINCIPLES
+--------------------------------
+
+The engine must be:
+- deterministic
+- auditable
+- configurable
+- explainable
+- easy to review by compliance
+- clearly separated from future AI assistance
+
+Do not use opaque ML scoring.
+Do not imply advice beyond the system’s explicit rule logic.
+
+--------------------------------
+OUTPUTS REQUIRED
+--------------------------------
+
+For each submitted onboarding profile, the system should produce:
+
+- risk band
+- capacity-for-loss style indicator placeholder
+- appropriateness outcome
+- suitability status
+- explanation summary
+- scoring breakdown
+- timestamped assessment record
+- version number of rules used
+
+--------------------------------
+RISK BANDS
+--------------------------------
+
+At minimum define:
+- Very Cautious
+- Cautious
+- Balanced
+- Growth
+- Adventurous
+
+Or an equivalent enum structure if cleaner.
+
+--------------------------------
+APPROPRIATENESS OUTCOMES
+--------------------------------
+
+At minimum define:
+- Appropriate
+- Appropriate with Review
+- Inappropriate / Escalate
+
+--------------------------------
+SUITABILITY STATUS
+--------------------------------
+
+At minimum define:
+- Draft
+- Assessed
+- Escalated
+- Approved
+- Rejected
+
+--------------------------------
+RULE INPUTS
+--------------------------------
+
+Use onboarding inputs such as:
+- time horizon
+- income band
+- net worth band
+- liquid assets band
+- investment objective
+- self-described tolerance placeholder
+- investment experience by asset type
+- years of experience
+- source of wealth consistency placeholder
+- declarations completed
+
+You may create a clean scoring rubric using weighted categories.
+
+--------------------------------
+ENGINE REQUIREMENTS
+--------------------------------
+
+Build a clear rules engine that:
+- assigns points or weighted outcomes
+- derives a risk band
+- derives an appropriateness result
+- generates a text explanation
+- stores the result in the database
+- records the rule version used
+
+Keep logic modular and readable.
+
+Suggested architecture:
+- lib/suitability/
+  - config.ts
+  - scoring.ts
+  - explain.ts
+  - types.ts
+  - utils.ts
+
+--------------------------------
+ADMIN CONFIGURABILITY
+--------------------------------
+
+Create a clean first-pass configuration layer so that score thresholds and some rule weights are editable in code from a central config file.
+
+Do not build a full admin UI for editing configs yet unless lightweight.
+But structure it so this can be added later.
+
+--------------------------------
+DATABASE / PRISMA CHANGES
+--------------------------------
+
+Create or update models for something like:
+- SuitabilityAssessment
+- RiskScoreBreakdown
+- RuleVersion
+
+Fields should include:
+- userId
+- onboardingProfileId
+- riskBand
+- appropriatenessOutcome
+- suitabilityStatus
+- totalScore
+- explanation
+- ruleVersion
+- assessedAt
+- reviewedBy placeholder
+- reviewNotes placeholder
+
+If a separate breakdown table is too heavy, store structured JSON cleanly.
+Choose the cleanest scalable design.
+
+--------------------------------
+AUDIT LOGGING
+--------------------------------
+
+Log:
+- suitability_assessed
+- suitability_reassessed
+- suitability_escalated
+- suitability_reviewed
+- suitability_approved
+- suitability_rejected
+
+--------------------------------
+USER EXPERIENCE REQUIREMENTS
+--------------------------------
+
+For the client:
+Create a page under /app/onboarding/assessment or similar showing:
+- current assessment status
+- risk band
+- explanation summary
+- note that portfolio allocation is subject to next-stage platform logic
+- clean institutional presentation
+
+For admin/compliance:
+Create review pages showing:
+- onboarding summary
+- scoring breakdown
+- explanation text
+- assessment status
+- buttons or placeholder actions for:
+  - approve
+  - escalate
+  - reject
+
+--------------------------------
+EXPLANATION LAYER
+--------------------------------
+
+Every assessment must generate plain-English explanation text, for example:
+- why the client was placed in a certain band
+- whether experience level supports appropriateness
+- whether escalation is required
+
+This explanation must be deterministic and derived from rule logic.
+
+--------------------------------
+DOWNLOADABLE SUMMARY
+--------------------------------
+
+Create architecture for a downloadable summary report.
+A real PDF is optional at this stage.
+At minimum create:
+- a print-friendly assessment page
+or
+- a structured report component ready for PDF export later
+
+--------------------------------
+UX / DESIGN REQUIREMENTS
+--------------------------------
+
+The UI must feel:
+- serious
+- compliance-friendly
+- transparent
+- structured
+- non-salesy
+
+Avoid:
+- overly colourful scoring meters
+- gamification
+- vague “AI confidence” indicators
+
+Use:
+- cards
+- tables
+- subtle status badges
+- sectioned explanation blocks
+
+--------------------------------
+IMPORTANT CONSTRAINTS
+--------------------------------
+
+- Do not generate portfolio recommendations yet
+- Do not start Sprint 5
+- Do not use black-box AI scoring
+- Do not imply guaranteed suitability
+- Keep rule logic and explanation fully reviewable
+
+--------------------------------
+OUTPUT FORMAT
+--------------------------------
+
+1. Restate Sprint 4 goal
+2. List files to create or modify
+3. Show updated file tree
+4. Generate key files in full
+5. Show Prisma schema changes
+6. Explain scoring logic and rule versioning
+7. Explain how to test the engine in Replit
+8. Update README
+9. Stop
+
+--------------------------------
+QUALITY BAR
+--------------------------------
+
+This should look like the suitability foundation of a real institutional wealth platform.
+It should be understandable by:
+- product
+- engineering
+- compliance
+- risk
+- future investors
+
+Start with Sprint 4 only.
+Do not continue to Sprint 5.
