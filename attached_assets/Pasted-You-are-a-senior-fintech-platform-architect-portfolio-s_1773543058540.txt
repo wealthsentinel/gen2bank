@@ -1,0 +1,315 @@
+You are a senior fintech platform architect, portfolio systems designer, and full-stack TypeScript engineer.
+
+Continue the project with SPRINT 5 only.
+
+Project naming:
+- HoldCo: Gen2 Holdings
+- Platform: Sentinel
+- Customer label: Sentinel by Gen2
+
+CONTEXT
+Sprint 4 implemented deterministic suitability scoring.
+
+Sprint 5 must build the portfolio governance layer and proposal engine.
+
+This must resemble institutional wealth infrastructure, not a consumer robo-advisor.
+
+Do not start Sprint 6.
+
+--------------------------------
+
+SPRINT 5 GOAL
+
+Implement:
+
+1. model portfolio governance system
+2. asset allocation definitions
+3. portfolio proposal engine
+4. client proposal page
+5. admin portfolio management UI
+6. portfolio version control
+
+Suitability logic must remain separate from portfolio definitions.
+
+--------------------------------
+
+ARCHITECTURE PRINCIPLE
+
+Maintain three clean layers:
+
+Layer 1 — Suitability
+SuitabilityAssessment → riskBand
+
+Layer 2 — Portfolio Governance
+ModelPortfolio definitions
+
+Layer 3 — Proposal Engine
+maps riskBand → portfolio
+
+Do NOT mix these layers.
+
+--------------------------------
+
+DATABASE / PRISMA MODELS
+
+Add models:
+
+ModelPortfolio
+- id
+- name
+- code
+- riskBandTarget
+- description
+- methodologySummary
+- status (draft / active / retired)
+- version
+- effectiveFrom
+- effectiveTo
+- createdBy
+- approvedBy
+- createdAt
+- updatedAt
+
+ModelPortfolioAllocation
+- id
+- modelPortfolioId
+- assetClass
+- targetWeight
+- minWeight
+- maxWeight
+
+PortfolioProposal
+- id
+- userId
+- suitabilityAssessmentId
+- proposedModelPortfolioId
+- rationale
+- proposalStatus
+- ruleVersion
+- createdAt
+
+FeeAssumption
+- id
+- modelPortfolioId
+- platformFee
+- custodyFee
+- underlyingCostEstimate
+- totalEstimatedCost
+
+RiskMetricSnapshot
+- id
+- modelPortfolioId
+- expectedVolatility
+- horizonAssumption
+- methodologyNote
+
+--------------------------------
+
+MODEL PORTFOLIOS TO CREATE
+
+Create initial portfolios:
+
+Cautious  
+Balanced  
+Growth  
+Adventurous  
+
+Optional placeholder:
+Income
+
+Each portfolio must have:
+
+- asset allocation
+- methodology summary
+- estimated fee assumptions
+
+--------------------------------
+
+ASSET CLASSES
+
+Define at minimum:
+
+Equities Developed  
+Equities Emerging  
+Government Bonds  
+Investment Grade Credit  
+Cash  
+Real Assets  
+Alternatives
+
+--------------------------------
+
+PORTFOLIO ALLOCATION EXAMPLE
+
+Balanced example:
+
+Equities Developed 40%  
+Equities Emerging 10%  
+Government Bonds 25%  
+Investment Grade Credit 10%  
+Real Assets 10%  
+Cash 5%
+
+Use clean tables in the UI.
+
+--------------------------------
+
+PORTFOLIO VERSIONING
+
+Do NOT overwrite portfolios.
+
+If allocations change:
+create a new version.
+
+Old proposals must remain linked to the portfolio version used.
+
+--------------------------------
+
+PROPOSAL ENGINE
+
+Create deterministic mapping logic:
+
+Very Cautious → Cautious  
+Cautious → Cautious  
+Balanced → Balanced  
+Growth → Growth  
+Adventurous → Adventurous  
+
+Add rule controls:
+
+If time horizon < 3 years  
+→ cap at Cautious
+
+If appropriatenessOutcome = review required  
+→ no automatic proposal
+
+If suitabilityStatus ≠ approved  
+→ block proposal
+
+--------------------------------
+
+PROPOSAL EXPLANATION
+
+Each proposal must generate clear text explaining:
+
+- client suitability band
+- portfolio selected
+- rationale
+- fee estimate
+- methodology summary
+
+Example tone:
+
+“Based on the information provided in your onboarding profile and the resulting suitability assessment, a Balanced portfolio model has been proposed.”
+
+--------------------------------
+
+CLIENT PAGE
+
+Create:
+
+/app/proposal
+
+Client should see:
+
+- portfolio name
+- asset allocation chart
+- allocation table
+- estimated fees
+- explanation
+- methodology note
+- rule version used
+
+--------------------------------
+
+ADMIN PAGES
+
+Create:
+
+/admin/model-portfolios  
+/admin/proposals  
+
+Admin can:
+
+- view portfolios
+- view allocations
+- view proposal history
+- see proposal rationale
+- see rule version used
+
+Do not yet allow editing portfolios through the UI unless simple.
+
+--------------------------------
+
+AUDIT LOGGING
+
+Log events:
+
+portfolio_proposal_generated  
+portfolio_proposal_viewed  
+portfolio_model_created  
+portfolio_model_versioned  
+
+--------------------------------
+
+UX REQUIREMENTS
+
+Design must feel:
+
+- institutional
+- calm
+- transparent
+- precise
+
+Avoid:
+
+- colourful risk meters
+- “AI portfolio”
+- gamification
+
+Use:
+
+- cards
+- tables
+- simple charts
+- subtle badges
+
+--------------------------------
+
+DISCLOSURE LANGUAGE
+
+Proposal pages must include wording such as:
+
+“This portfolio proposal is generated using the platform’s systematic portfolio framework and suitability assessment. It is provided for informational purposes within the platform’s investment methodology.”
+
+Avoid language implying personalised advice guarantees.
+
+--------------------------------
+
+OUTPUT FORMAT
+
+1. Restate Sprint 5 goal
+2. List files to create or modify
+3. Show updated file tree
+4. Generate key files in full
+5. Show Prisma schema updates
+6. Explain proposal engine logic
+7. Explain how to test in Replit
+8. Update README
+9. Stop
+
+--------------------------------
+
+QUALITY BAR
+
+The result should look like the portfolio engine of a real digital wealth platform.
+
+It must be understandable by:
+
+- engineers
+- compliance teams
+- portfolio managers
+- regulators reviewing the system
+
+Start Sprint 5 only.
+Do not continue to Sprint 6.
