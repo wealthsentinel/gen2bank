@@ -43,6 +43,7 @@ export const auditEventTypeEnum = pgEnum("audit_event_type", [
   "PORTFOLIO_CREATED",
   "PORTFOLIO_UPDATED",
   "RISK_ASSESSMENT_COMPLETED",
+  "RISK_ASSESSMENT_CREATED",
   "DOCUMENT_UPLOADED",
   "ADMIN_ACTION",
   "SIGN_UP_SUCCESS",

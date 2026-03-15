@@ -10,6 +10,7 @@ import {
   sourceOfWealthTable,
   declarationConsentsTable,
 } from "./onboarding";
+import { riskAssessmentsTable } from "./riskAssessments";
 
 export const usersRelations = relations(usersTable, ({ one, many }) => ({
   profile: one(profilesTable, {
@@ -21,6 +22,7 @@ export const usersRelations = relations(usersTable, ({ one, many }) => ({
     fields: [usersTable.id],
     references: [onboardingProfilesTable.userId],
   }),
+  riskAssessments: many(riskAssessmentsTable),
 }));
 
 export const sessionsRelations = relations(sessionsTable, ({ one }) => ({
@@ -96,5 +98,12 @@ export const declarationConsentsRelations = relations(declarationConsentsTable, 
   onboardingProfile: one(onboardingProfilesTable, {
     fields: [declarationConsentsTable.onboardingProfileId],
     references: [onboardingProfilesTable.id],
+  }),
+}));
+
+export const riskAssessmentsRelations = relations(riskAssessmentsTable, ({ one }) => ({
+  user: one(usersTable, {
+    fields: [riskAssessmentsTable.userId],
+    references: [usersTable.id],
   }),
 }));

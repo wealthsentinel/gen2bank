@@ -3,6 +3,21 @@ import { auditLogsTable } from "@workspace/db/schema";
 import type { Request } from "express";
 
 export type AuditEvent =
+  | "USER_CREATED"
+  | "USER_UPDATED"
+  | "USER_DELETED"
+  | "LOGIN"
+  | "LOGOUT"
+  | "PASSWORD_CHANGED"
+  | "PROFILE_UPDATED"
+  | "ACCOUNT_CREATED"
+  | "ACCOUNT_UPDATED"
+  | "PORTFOLIO_CREATED"
+  | "PORTFOLIO_UPDATED"
+  | "RISK_ASSESSMENT_COMPLETED"
+  | "RISK_ASSESSMENT_CREATED"
+  | "DOCUMENT_UPLOADED"
+  | "ADMIN_ACTION"
   | "SIGN_UP_SUCCESS"
   | "SIGN_UP_DUPLICATE_EMAIL"
   | "SIGN_IN_SUCCESS"
@@ -11,9 +26,6 @@ export type AuditEvent =
   | "UNAUTHORIZED_ROUTE_ATTEMPT"
   | "ROLE_DENIED"
   | "ACCOUNT_LOCKED"
-  | "USER_CREATED"
-  | "USER_UPDATED"
-  | "ADMIN_ACTION"
   | "ONBOARDING_STEP_COMPLETED"
   | "ONBOARDING_SUBMITTED";
 
@@ -32,7 +44,7 @@ interface AuditContext {
  */
 export function writeAuditLog(event: AuditEvent, ctx: AuditContext = {}): void {
   const entry = {
-    eventType: event as any,
+    eventType: event,
     actorUserId: ctx.actorUserId ?? null,
     subjectUserId: ctx.subjectUserId ?? null,
     resourceType: ctx.resourceType ?? null,

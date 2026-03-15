@@ -28,7 +28,7 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - Sprint 0 ✅ Foundation
 - Sprint 2 ✅ Authentication, RBAC, security
 - Sprint 3 ✅ Investor onboarding (9-step flow, DB persistence, audit logging, admin view)
-- Sprint 4 🔜 Risk profiling, portfolio proposals
+- Sprint 4 ✅ Risk suitability engine, admin review workflow
 
 ## Structure
 
@@ -132,7 +132,21 @@ pnpm --filter @workspace/scripts run seed-dev
 
 **Frontend state:** `OnboardingContext` manages data fetching and step-save operations. `ProgressIndicator` allows backward navigation to completed steps.
 
-**Admin view:** `/admin/onboarding` — list of all profiles with status, progress bar, legal name, submitted date (ADMIN+).
+**Admin view:** `/admin/onboarding` — list of all profiles with status, progress bar, legal name, submitted date (ADMIN+). `/admin/onboarding/:id` — detail page with full profile, risk assessment breakdown, and approve/reject actions.
+
+## Suitability Engine (Sprint 4)
+
+**Scoring module:** `lib/suitability/src/engine.ts` — pure, deterministic, rule-based scoring. Accepts financial situation, investment objectives, and investment experience as inputs. Produces `rawScore` (basis points), `assignedRiskBand` (7 bands: VERY_LOW → VERY_HIGH), and per-dimension `breakdown`.
+
+**Rule version:** `RULE_VERSION = 1` constant exported from engine. Stored with each assessment for traceability.
+
+**Assessment pipeline:** On `POST /api/onboarding/submit`, after validating all declarations are consented, the scoring engine runs and a `risk_assessments` row is inserted transactionally (profile status update + prior version demotion + new assessment insert).
+
+**Assessment retrieval:** `GET /api/onboarding/assessment` (user's own), `GET /api/admin/onboarding/:id/assessment` (admin).
+
+**Admin status workflow:** `PATCH /api/admin/onboarding/:id/status` — transitions: SUBMITTED → UNDER_REVIEW → APPROVED/REJECTED. Each transition writes an ADMIN_ACTION audit log.
+
+**Schema:** `risk_assessments.responses_json` is `jsonb`, `assigned_risk_band` is nullable, `RISK_ASSESSMENT_CREATED` audit event type exists.
 
 ## Key Commands
 

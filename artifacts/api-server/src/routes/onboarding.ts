@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { eq } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@workspace/db";
 import {
@@ -9,9 +9,11 @@ import {
   investmentExperiencesTable,
   sourceOfWealthTable,
   declarationConsentsTable,
+  riskAssessmentsTable,
 } from "@workspace/db/schema";
 import { requireAuth } from "../middlewares/auth.middleware";
 import { writeAuditLog } from "../lib/audit";
+import { computeRiskScore, RULE_VERSION } from "@workspace/suitability";
 
 const router = Router();
 
@@ -98,8 +100,8 @@ router.put("/personal", requireAuth, async (req, res) => {
   }
 
   const profile = await getOrCreateProfile(userId);
-  if (profile.status === "SUBMITTED") {
-    res.status(400).json({ error: "Onboarding has already been submitted." });
+  if (profile.status !== "DRAFT") {
+    res.status(400).json({ error: "Onboarding can only be modified while in draft." });
     return;
   }
 
@@ -139,8 +141,8 @@ router.put("/tax", requireAuth, async (req, res) => {
   }
 
   const profile = await getOrCreateProfile(userId);
-  if (profile.status === "SUBMITTED") {
-    res.status(400).json({ error: "Onboarding has already been submitted." });
+  if (profile.status !== "DRAFT") {
+    res.status(400).json({ error: "Onboarding can only be modified while in draft." });
     return;
   }
 
@@ -201,8 +203,8 @@ router.put("/financial", requireAuth, async (req, res) => {
   }
 
   const profile = await getOrCreateProfile(userId);
-  if (profile.status === "SUBMITTED") {
-    res.status(400).json({ error: "Onboarding has already been submitted." });
+  if (profile.status !== "DRAFT") {
+    res.status(400).json({ error: "Onboarding can only be modified while in draft." });
     return;
   }
 
@@ -252,8 +254,8 @@ router.put("/objectives", requireAuth, async (req, res) => {
   }
 
   const profile = await getOrCreateProfile(userId);
-  if (profile.status === "SUBMITTED") {
-    res.status(400).json({ error: "Onboarding has already been submitted." });
+  if (profile.status !== "DRAFT") {
+    res.status(400).json({ error: "Onboarding can only be modified while in draft." });
     return;
   }
 
@@ -315,8 +317,8 @@ router.put("/experience", requireAuth, async (req, res) => {
   }
 
   const profile = await getOrCreateProfile(userId);
-  if (profile.status === "SUBMITTED") {
-    res.status(400).json({ error: "Onboarding has already been submitted." });
+  if (profile.status !== "DRAFT") {
+    res.status(400).json({ error: "Onboarding can only be modified while in draft." });
     return;
   }
 
@@ -374,8 +376,8 @@ router.put("/source-of-wealth", requireAuth, async (req, res) => {
   }
 
   const profile = await getOrCreateProfile(userId);
-  if (profile.status === "SUBMITTED") {
-    res.status(400).json({ error: "Onboarding has already been submitted." });
+  if (profile.status !== "DRAFT") {
+    res.status(400).json({ error: "Onboarding can only be modified while in draft." });
     return;
   }
 
@@ -428,8 +430,8 @@ router.put("/declarations", requireAuth, async (req, res) => {
   }
 
   const profile = await getOrCreateProfile(userId);
-  if (profile.status === "SUBMITTED") {
-    res.status(400).json({ error: "Onboarding has already been submitted." });
+  if (profile.status !== "DRAFT") {
+    res.status(400).json({ error: "Onboarding can only be modified while in draft." });
     return;
   }
 
@@ -467,8 +469,8 @@ router.post("/submit", requireAuth, async (req, res) => {
   const userId = req.sessionUser!.id;
   const profile = await getOrCreateProfile(userId);
 
-  if (profile.status === "SUBMITTED") {
-    res.status(400).json({ error: "Onboarding has already been submitted." });
+  if (profile.status !== "DRAFT") {
+    res.status(400).json({ error: "Onboarding can only be submitted while in draft." });
     return;
   }
 
@@ -489,11 +491,75 @@ router.post("/submit", requireAuth, async (req, res) => {
     return;
   }
 
+  const consent = profile.declarationConsent!;
+  if (
+    !consent.confirmedAccuracy ||
+    !consent.acknowledgedRisk ||
+    !consent.consentedToTerms ||
+    !consent.consentedToDataProcessing
+  ) {
+    res.status(400).json({
+      error: "All four declaration consents must be confirmed before submission.",
+    });
+    return;
+  }
+
+  const scoringResult = computeRiskScore({
+    financialSituation: {
+      netWorthBand: profile.financialSituation!.netWorthBand,
+      annualIncomeBand: profile.financialSituation!.annualIncomeBand,
+      liquidAssetsBand: profile.financialSituation!.liquidAssetsBand,
+    },
+    investmentObjectives: {
+      timeHorizon: profile.investmentObjectives!.timeHorizon,
+      primaryGoal: profile.investmentObjectives!.primaryGoal,
+      riskToleranceSelfAssessment: profile.investmentObjectives!.riskToleranceSelfAssessment,
+    },
+    investmentExperience: {
+      yearsInvesting: profile.investmentExperience!.yearsInvesting,
+      experienceEquities: profile.investmentExperience!.experienceEquities,
+      experienceBonds: profile.investmentExperience!.experienceBonds,
+      experienceFunds: profile.investmentExperience!.experienceFunds,
+      experienceDerivatives: profile.investmentExperience!.experienceDerivatives,
+      totalPortfolioSize: profile.investmentExperience!.totalPortfolioSize,
+    },
+  });
+
+  const rawScoreInt = Math.round(scoringResult.rawScore * 100);
+
   const now = new Date();
-  await db
-    .update(onboardingProfilesTable)
-    .set({ status: "SUBMITTED", submittedAt: now, updatedAt: now })
-    .where(eq(onboardingProfilesTable.id, profile.id));
+  await db.transaction(async (tx) => {
+    await tx
+      .update(onboardingProfilesTable)
+      .set({ status: "SUBMITTED", submittedAt: now, updatedAt: now })
+      .where(eq(onboardingProfilesTable.id, profile.id));
+
+    await tx
+      .update(riskAssessmentsTable)
+      .set({ isCurrentVersion: false, updatedAt: now })
+      .where(eq(riskAssessmentsTable.userId, userId));
+
+    await tx.insert(riskAssessmentsTable).values({
+      userId,
+      version: RULE_VERSION,
+      responsesJson: scoringResult.breakdown as Record<string, unknown>,
+      rawScore: rawScoreInt,
+      assignedRiskBand: scoringResult.assignedRiskBand,
+      isCurrentVersion: true,
+      completedAt: now,
+    });
+  });
+
+  writeAuditLog("RISK_ASSESSMENT_CREATED", {
+    actorUserId: userId,
+    resourceType: "risk_assessment",
+    metadata: {
+      rawScore: rawScoreInt,
+      assignedRiskBand: scoringResult.assignedRiskBand,
+      ruleVersion: RULE_VERSION,
+    },
+    req,
+  });
 
   writeAuditLog("ONBOARDING_SUBMITTED", {
     actorUserId: userId,
@@ -506,6 +572,38 @@ router.post("/submit", requireAuth, async (req, res) => {
     status: "SUBMITTED",
     currentStep: 9,
     message: "Onboarding submitted successfully. Your profile is under review.",
+  });
+});
+
+// ─── GET /onboarding/assessment ───────────────────────────────────────────────
+
+router.get("/assessment", requireAuth, async (req, res) => {
+  const userId = req.sessionUser!.id;
+
+  const assessment = await db.query.riskAssessmentsTable.findFirst({
+    where: (t, { and }) => and(eq(t.userId, userId), eq(t.isCurrentVersion, true)),
+    orderBy: [desc(riskAssessmentsTable.createdAt)],
+  });
+
+  if (!assessment) {
+    res.json({ assessment: null });
+    return;
+  }
+
+  res.json({
+    assessment: {
+      id: assessment.id,
+      userId: assessment.userId,
+      version: assessment.version,
+      rawScore: assessment.rawScore,
+      assignedRiskBand: assessment.assignedRiskBand,
+      adviserOverrideRiskBand: assessment.adviserOverrideRiskBand,
+      adviserOverrideReason: assessment.adviserOverrideReason,
+      breakdown: assessment.responsesJson,
+      isCurrentVersion: assessment.isCurrentVersion,
+      completedAt: assessment.completedAt,
+      createdAt: assessment.createdAt,
+    },
   });
 });
 

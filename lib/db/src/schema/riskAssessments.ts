@@ -1,4 +1,4 @@
-import { pgTable, uuid, text, integer, boolean, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, uuid, text, integer, boolean, timestamp, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 import { riskBandEnum } from "./enums";
@@ -10,9 +10,9 @@ export const riskAssessmentsTable = pgTable("risk_assessments", {
     .notNull()
     .references(() => usersTable.id, { onDelete: "restrict" }),
   version: integer("version").notNull().default(1),
-  responsesJson: text("responses_json"),
+  responsesJson: jsonb("responses_json"),
   rawScore: integer("raw_score"),
-  assignedRiskBand: riskBandEnum("assigned_risk_band").notNull(),
+  assignedRiskBand: riskBandEnum("assigned_risk_band"),
   adviserOverrideRiskBand: riskBandEnum("adviser_override_risk_band"),
   adviserOverrideReason: text("adviser_override_reason"),
   isCurrentVersion: boolean("is_current_version").notNull().default(true),

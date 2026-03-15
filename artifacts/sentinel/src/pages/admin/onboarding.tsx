@@ -176,7 +176,11 @@ function AdminOnboardingShell() {
                         : p.userEmail ?? "Unknown";
 
                     return (
-                      <tr key={p.id} className="hover:bg-secondary/5 transition-colors">
+                      <tr
+                        key={p.id}
+                        className="hover:bg-secondary/5 transition-colors cursor-pointer"
+                        onClick={() => navigate(`/admin/onboarding/${p.id}`)}
+                      >
                         <td className="px-5 py-4">
                           <p className="text-sm font-medium text-foreground">{displayName}</p>
                           <p className="text-xs text-muted-foreground">{p.userEmail ?? "—"}</p>
